@@ -1,0 +1,1 @@
+# idea-generator-go-nogo
