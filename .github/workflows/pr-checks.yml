@@ -32,8 +32,10 @@ jobs:
           services/scouts/src
           services/kb/src
           services/analyst/src
+          services/critic/src
+          services/ideation/src
 
-      - name: Unit & API tests (Verdict, Gateway, Tool Layer, Scouts, KB, Analyst)
+      - name: Unit & API tests (All Services)
         run: >
           pytest
           services/verdict
@@ -42,6 +44,8 @@ jobs:
           services/scouts
           services/kb
           services/analyst
+          services/critic
+          services/ideation
           -v
 
       - name: Retrieval quality gate (>=20 queries)
@@ -113,6 +117,28 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: analyst:${{ github.sha }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL
+
+      - name: Build critic container image
+        run: docker build -t critic:${{ github.sha }} -f services/critic/Dockerfile .
+      - name: Scan critic image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: critic:${{ github.sha }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL
+
+      - name: Build ideation container image
+        run: docker build -t ideation:${{ github.sha }} -f services/ideation/Dockerfile .
+      - name: Scan ideation image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ideation:${{ github.sha }}
           format: table
           exit-code: "1"
           ignore-unfixed: true
