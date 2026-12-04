@@ -26,7 +26,11 @@ declare global {
 
 export function getApiBaseUrl(): string {
   const runtimeUrl = window.__APP_CONFIG__?.API_BASE_URL;
-  return (runtimeUrl || "http://localhost:8000").replace(/\/+$/, "");
+  let base = runtimeUrl || "http://localhost:8000";
+  while (base.endsWith("/")) {
+    base = base.slice(0, -1);
+  }
+  return base;
 }
 
 export class ApiError extends Error {

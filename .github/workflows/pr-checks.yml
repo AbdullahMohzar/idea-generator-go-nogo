@@ -68,7 +68,7 @@ jobs:
 
       - name: Install UI dependencies
         working-directory: services/ui
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: UI typecheck, Vitest component tests, and build
         working-directory: services/ui
@@ -85,7 +85,7 @@ jobs:
       - name: Build verdict container image
         run: docker build -t verdict:${{ github.sha }} -f services/verdict/Dockerfile .
       - name: Scan verdict image
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: verdict:${{ github.sha }}
           format: table
@@ -96,7 +96,7 @@ jobs:
       - name: Build gateway container image
         run: docker build -t gateway:${{ github.sha }} -f services/gateway/Dockerfile .
       - name: Scan gateway image
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: gateway:${{ github.sha }}
           format: table
@@ -107,7 +107,7 @@ jobs:
       - name: Build tool-layer container image
         run: docker build -t tool-layer:${{ github.sha }} -f services/tool-layer/Dockerfile .
       - name: Scan tool-layer image
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: tool-layer:${{ github.sha }}
           format: table
@@ -118,7 +118,7 @@ jobs:
       - name: Build scouts container image
         run: docker build -t scouts:${{ github.sha }} -f services/scouts/Dockerfile .
       - name: Scan scouts image
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: scouts:${{ github.sha }}
           format: table
@@ -129,7 +129,7 @@ jobs:
       - name: Build kb container image
         run: docker build -t kb:${{ github.sha }} -f services/kb/Dockerfile .
       - name: Scan kb image
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: kb:${{ github.sha }}
           format: table
@@ -140,7 +140,7 @@ jobs:
       - name: Build analyst container image
         run: docker build -t analyst:${{ github.sha }} -f services/analyst/Dockerfile .
       - name: Scan analyst image
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: analyst:${{ github.sha }}
           format: table
@@ -151,7 +151,7 @@ jobs:
       - name: Build critic container image
         run: docker build -t critic:${{ github.sha }} -f services/critic/Dockerfile .
       - name: Scan critic image
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: critic:${{ github.sha }}
           format: table
@@ -162,7 +162,7 @@ jobs:
       - name: Build ideation container image
         run: docker build -t ideation:${{ github.sha }} -f services/ideation/Dockerfile .
       - name: Scan ideation image
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ideation:${{ github.sha }}
           format: table
@@ -173,7 +173,7 @@ jobs:
       - name: Build scorer container image
         run: docker build -t scorer:${{ github.sha }} -f services/scorer/Dockerfile .
       - name: Scan scorer image
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: scorer:${{ github.sha }}
           format: table
@@ -184,7 +184,7 @@ jobs:
       - name: Build validators container image
         run: docker build -t validators:${{ github.sha }} -f services/validators/Dockerfile .
       - name: Scan validators image
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: validators:${{ github.sha }}
           format: table
@@ -195,7 +195,7 @@ jobs:
       - name: Build agentops container image
         run: docker build -t agentops:${{ github.sha }} -f services/agentops/Dockerfile .
       - name: Scan agentops image
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: agentops:${{ github.sha }}
           format: table
@@ -206,7 +206,7 @@ jobs:
       - name: Build orchestrator container image
         run: docker build -t orchestrator:${{ github.sha }} -f services/orchestrator/Dockerfile .
       - name: Scan orchestrator image
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: orchestrator:${{ github.sha }}
           format: table
@@ -217,7 +217,7 @@ jobs:
       - name: Build ui container image
         run: docker build -t ui:${{ github.sha }} -f services/ui/Dockerfile .
       - name: Scan ui image
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ui:${{ github.sha }}
           format: table
