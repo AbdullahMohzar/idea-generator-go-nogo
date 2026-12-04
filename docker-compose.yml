@@ -167,3 +167,36 @@ services:
       - "8007:8000"
     networks:
       - backend
+
+  critic:
+    build:
+      context: .
+      dockerfile: services/critic/Dockerfile
+    environment:
+      BUDGETS_PATH: /app/config/budgets.yaml
+      KB_URL: http://kb:8000
+    ports:
+      - "8012:8000"
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready').read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ideation:
+    build:
+      context: .
+      dockerfile: services/ideation/Dockerfile
+    environment:
+      CRITIC_URL: http://critic:8000
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    ports:
+      - "8008:8000"
+    depends_on:
+      critic:
+        condition: service_healthy
+    networks:
+      - backend

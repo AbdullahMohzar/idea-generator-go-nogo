@@ -29,5 +29,7 @@ testpaths = [
   "services/scouts/tests",
   "services/kb/tests",
   "services/analyst/tests",
+  "services/critic/tests",
+  "services/ideation/tests",
   "eval/retrieval",
 ]
