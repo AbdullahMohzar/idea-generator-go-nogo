@@ -60,6 +60,23 @@ jobs:
       - name: Retrieval quality gate (>=20 queries)
         run: pytest eval/retrieval -v -s
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: services/ui/package-lock.json
+
+      - name: Install UI dependencies
+        working-directory: services/ui
+        run: npm ci
+
+      - name: UI typecheck, Vitest component tests, and build
+        working-directory: services/ui
+        run: |
+          npm run typecheck
+          npm run test -- --run
+          npm run build
+
   docker-build-scan:
     runs-on: ubuntu-latest
     steps:
@@ -192,6 +209,17 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: orchestrator:${{ github.sha }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL
+
+      - name: Build ui container image
+        run: docker build -t ui:${{ github.sha }} -f services/ui/Dockerfile .
+      - name: Scan ui image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ui:${{ github.sha }}
           format: table
           exit-code: "1"
           ignore-unfixed: true
