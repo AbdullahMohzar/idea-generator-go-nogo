@@ -1,0 +1,51 @@
+dimension: demand_pain
+version: 1
+scale: "0-5"
+anchors:
+  5: "Five or more independent sources across 2+ platforms show the same recurring, painful problem with recent growth."
+  4: "Four independent sources across 2+ platforms show clear, recurring user pain or willingness to pay."
+  3: "Three independent sources show the problem, with moderate urgency or mixed recency."
+  2: "Two sources mention the problem, or pain appears mild/nice-to-have."
+  1: "Only a single weak, isolated, or outdated mention exists."
+  0: "No credible evidence of user demand or pain."
+features:
+  - n_sources
+  - n_platforms
+  - complaint_count
+  - trend_growth
+output_schema:
+  - score
+  - confidence
+  - evidence_ids
+  - reason
+examples:
+  - level: 5
+    input: "IDEA: Automated SQL migration drift detector. EVIDENCE: [card_a1#c0] HN thread with 140 complaints; [card_b2#c1] GitHub issue #412; [card_c3#c0] YC request; [card_d4#c2] HN Show; [card_e5#c1] GitHub discussion; trend +0.42."
+    expected_score: 5.0
+    expected_evidence_ids: ["card_a1#c0", "card_b2#c1", "card_c3#c0"]
+    rationale: "Five independent sources across HN, GitHub, and YC with strong upward trend."
+  - level: 4
+    input: "IDEA: Local RAG evaluator for CI. EVIDENCE: [card_a2#c0] HN complaint; [card_b3#c1] GitHub repo issue; [card_c4#c0] YC company note; [card_d5#c0] HN comment; trend +0.25."
+    expected_score: 4.0
+    expected_evidence_ids: ["card_a2#c0", "card_b3#c1", "card_c4#c0", "card_d5#c0"]
+    rationale: "Four independent sources across multiple platforms showing recurring workflow pain."
+  - level: 3
+    input: "IDEA: Student timetable clash solver. EVIDENCE: [card_a3#c0] HN thread; [card_b4#c0] GitHub repo; [card_c5#c1] YC startup post; flat trend +0.02."
+    expected_score: 3.0
+    expected_evidence_ids: ["card_a3#c0", "card_b4#c0", "card_c5#c1"]
+    rationale: "Three sources confirm the problem exists, though growth is flat."
+  - level: 2
+    input: "IDEA: Dark-mode PDF renamer. EVIDENCE: [card_a4#c0] Two casual HN comments calling manual renaming annoying."
+    expected_score: 2.0
+    expected_evidence_ids: ["card_a4#c0"]
+    rationale: "Limited mild annoyance; weak urgency."
+  - level: 1
+    input: "IDEA: Smart fridge sticker reminder. EVIDENCE: [card_a5#c0] Single 2021 HN comment wondering if anyone wants this."
+    expected_score: 1.0
+    expected_evidence_ids: ["card_a5#c0"]
+    rationale: "Single old and weak mention."
+  - level: 0
+    input: "IDEA: Blockchain toaster telemetry. EVIDENCE: No matching pain points retrieved."
+    expected_score: 0.0
+    expected_evidence_ids: []
+    rationale: "No evidence of demand or user pain."

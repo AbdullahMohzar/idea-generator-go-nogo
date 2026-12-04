@@ -1,0 +1,50 @@
+dimension: learning
+version: 1
+scale: "0-5"
+anchors:
+  5: "Directly teaches high-demand skills the student wants (or showcases strong architecture on a CV) with measurable artifacts."
+  4: "High portfolio/course relevance with meaningful engineering depth (testing, CI/CD, data pipelines, or ML)."
+  3: "Solid applied practice on familiar stack plus one worthwhile new technical stretch."
+  2: "Mostly repetitive CRUD wiring with limited technical depth or CV differentiation."
+  1: "Trivial tutorial-level project that adds little engineering skill or portfolio signal."
+  0: "Zero alignment with student's learning goals or target engineering role."
+features:
+  - target_skill_gain_count
+  - architectural_depth_score
+  - goal_alignment_match
+output_schema:
+  - score
+  - confidence
+  - evidence_ids
+  - reason
+examples:
+  - level: 5
+    input: "IDEA: End-to-end RAG + QLoRA + Kubernetes evaluation platform. PROFILE: Goal portfolio, wants MLOps & K8s. EVIDENCE: [card_l1#c0] Employers value deployed eval pipelines."
+    expected_score: 5.0
+    expected_evidence_ids: ["card_l1#c0"]
+    rationale: "Strong architecture depth directly aligned with student's target skills."
+  - level: 4
+    input: "IDEA: FastAPI + Postgres + Redis job queue with Prometheus metrics. PROFILE: Wants backend engineering. EVIDENCE: [card_l2#c0] Demonstrates production observability."
+    expected_score: 4.0
+    expected_evidence_ids: ["card_l2#c0"]
+    rationale: "Clear backend engineering portfolio signal."
+  - level: 3
+    input: "IDEA: React + FastAPI study planner with unit tests and Docker. PROFILE: Course project. EVIDENCE: [card_l3#c0] Solid full-stack practice."
+    expected_score: 3.0
+    expected_evidence_ids: ["card_l3#c0"]
+    rationale: "Good applied practice for course scope."
+  - level: 2
+    input: "IDEA: Basic REST CRUD inventory dashboard. PROFILE: Wants ML/distributed systems. EVIDENCE: [card_l4#c0] Standard boilerplate CRUD."
+    expected_score: 2.0
+    expected_evidence_ids: ["card_l4#c0"]
+    rationale: "Low CV differentiation."
+  - level: 1
+    input: "IDEA: Static HTML personal bio page. PROFILE: Final-year CS student. EVIDENCE: [card_l5#c0] Minimal engineering depth."
+    expected_score: 1.0
+    expected_evidence_ids: ["card_l5#c0"]
+    rationale: "Too trivial for portfolio impact."
+  - level: 0
+    input: "IDEA: No-code Zapier glue spreadsheet. PROFILE: Wants systems programming in C++/Rust. EVIDENCE: [card_l6#c0] No coding or target skill alignment."
+    expected_score: 0.0
+    expected_evidence_ids: ["card_l6#c0"]
+    rationale: "Zero alignment with target skills."

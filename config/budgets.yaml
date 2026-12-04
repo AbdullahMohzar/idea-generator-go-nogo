@@ -1,0 +1,9 @@
+run_caps:
+  max_tokens: 40000
+  max_pages: 15
+  max_steps: 30
+  max_cost_usd: 0.15
+  approval_threshold_usd: 0.05
+  max_debate_rounds: 3
+  step_timeout_seconds: 25
+  max_retries: 2

@@ -1,0 +1,18 @@
+user_agent: "IdeaValidatorBot/1.0 (+https://github.com/AbdullahMohzar/idea-generator-go-nogo)"
+cache_ttl_seconds: 3600
+domains:
+  hacker-news.firebaseio.com:
+    requests_per_second: 5.0
+    respect_robots_txt: true
+  hn.algolia.com:
+    requests_per_second: 2.0
+    respect_robots_txt: true
+  api.github.com:
+    requests_per_second: 2.0
+    respect_robots_txt: true
+  yc-oss.github.io:
+    requests_per_second: 2.0
+    respect_robots_txt: true
+  www.ycombinator.com:
+    requests_per_second: 1.0
+    respect_robots_txt: true

@@ -1,0 +1,41 @@
+# Secrets & local environment
+.env
+.env.local
+.env.*.local
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / UI
+node_modules/
+services/ui/dist/
+services/ui/.vite/
+
+# Model weights & raw scraped/downloaded snapshots
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.onnx
+data/raw/
+models/
+
+# Logs & local traces
+*.log
+traces/*.jsonl
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

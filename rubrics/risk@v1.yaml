@@ -1,0 +1,51 @@
+dimension: risk
+version: 1
+scale: "0-5"
+anchors:
+  5: "No legal, privacy, scraping-TOS, safety, or single-platform API-kill risks."
+  4: "Minor manageable risk (e.g., standard OAuth rate limits or optional third-party API) with clear fallback."
+  3: "Moderate dependency on one external API or public data source requiring strict caching and TOS compliance."
+  2: "Elevated privacy (PII/student data), copyright, or fragile platform-policy dependency."
+  1: "Severe regulatory (HIPAA/FERPA/GDPR), scraping violation, or single-vendor kill-switch risk."
+  0: "Hard legal, safety, or compliance blocker (e.g., unauthorized scraping, medical diagnosis claims, malware)."
+features:
+  - pii_or_compliance_flags
+  - platform_dependency_count
+  - official_api_available
+  - risk_blocker_detected
+output_schema:
+  - score
+  - confidence
+  - evidence_ids
+  - reason
+examples:
+  - level: 5
+    input: "IDEA: Local Dockerfile linter using OSS AST rules. EVIDENCE: [card_r1#c0] Zero PII, zero external APIs, MIT-licensed tooling."
+    expected_score: 5.0
+    expected_evidence_ids: ["card_r1#c0"]
+    rationale: "Pure local deterministic tooling with no legal/platform risk."
+  - level: 4
+    input: "IDEA: GitHub PR release-notes drafter using official REST API. EVIDENCE: [card_r2#c0] Official API with documented rate limits."
+    expected_score: 4.0
+    expected_evidence_ids: ["card_r2#c0"]
+    rationale: "Low risk via official API."
+  - level: 3
+    input: "IDEA: Multi-source startup trend tracker with snapshot fallback. EVIDENCE: [card_r3#c0] Depends on 3 public APIs with caching."
+    expected_score: 3.0
+    expected_evidence_ids: ["card_r3#c0"]
+    rationale: "Moderate external API dependency mitigated by snapshots."
+  - level: 2
+    input: "IDEA: Browser extension reading user Gmail threads for task extraction. EVIDENCE: [card_r4#c0] Requires restricted Google OAuth verification."
+    expected_score: 2.0
+    expected_evidence_ids: ["card_r4#c0"]
+    rationale: "Heavy PII and OAuth review hurdle."
+  - level: 1
+    input: "IDEA: Automated LinkedIn profile scraper for recruiting. EVIDENCE: [card_r5#c0] Violates LinkedIn TOS; frequent IP/account bans."
+    expected_score: 1.0
+    expected_evidence_ids: ["card_r5#c0"]
+    rationale: "Severe TOS and legal cease-and-desist risk."
+  - level: 0
+    input: "IDEA: Automated clinical prescription recommender without doctor sign-off. EVIDENCE: [card_r6#c0] Unlicensed medical device / safety hazard."
+    expected_score: 0.0
+    expected_evidence_ids: ["card_r6#c0"]
+    rationale: "Hard safety and regulatory blocker."
