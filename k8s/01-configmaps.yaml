@@ -51,9 +51,9 @@ data:
         learning: 20
 
     thresholds:
-      T_go: 70.0
-      T_no: 50.0
-      floor: 1.5
+      T_go: 72.0
+      T_no: 52.0
+      floor: 1.8
       min_confidence: 0.5
       min_sources: 3
       min_platforms: 2
@@ -67,7 +67,7 @@ data:
     versions:
       engine: m11@v1
       rubrics: r1
-      profile_weights: w1
+      profile_weights: w2
 ---
 apiVersion: v1
 kind: ConfigMap

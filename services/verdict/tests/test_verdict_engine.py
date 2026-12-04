@@ -33,7 +33,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 
 @pytest.fixture
 def config() -> VerdictConfig:
-    return load_verdict_config(REPO_ROOT / "config" / "verdict.yaml")
+    return load_verdict_config(REPO_ROOT / "config" / "verdict_v1_baseline.yaml")
 
 
 def _make_profile(
@@ -439,3 +439,17 @@ def test_verdict_fastapi_endpoints() -> None:
         m_resp = client.get("/metrics")
         assert m_resp.status_code == 200
         assert "verdict_requests_total" in m_resp.text
+
+
+def test_tuned_verdict_config_matches_k8s_configmap() -> None:
+    tuned = load_verdict_config(REPO_ROOT / "config" / "verdict.yaml")
+    assert tuned.thresholds.T_go == 72.0
+    assert tuned.thresholds.T_no == 52.0
+    assert tuned.thresholds.floor == 1.8
+    assert tuned.versions.profile_weights == "w2"
+
+    cm_text = (REPO_ROOT / "k8s" / "01-configmaps.yaml").read_text(encoding="utf-8")
+    cm_docs = list(yaml.safe_load_all(cm_text))
+    verdict_cm = next(d for d in cm_docs if d and d["metadata"]["name"] == "verdict-config")
+    k8s_parsed = VerdictConfig.model_validate(yaml.safe_load(verdict_cm["data"]["verdict.yaml"]))
+    assert k8s_parsed.model_dump() == tuned.model_dump()

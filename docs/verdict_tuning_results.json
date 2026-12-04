@@ -1,0 +1,107 @@
+{
+  "total_ideas": 30,
+  "before_v1": {
+    "thresholds": {
+      "T_go": 70.0,
+      "T_no": 50.0,
+      "floor": 1.5,
+      "min_confidence": 0.5,
+      "min_sources": 3,
+      "min_platforms": 2,
+      "duplicate_diff_override": 3.0,
+      "sensitivity_weight_delta": 0.2,
+      "sensitivity_score_delta": 1.0,
+      "challenge_penalty": 0.5,
+      "challenge_max_penalty": 1.0,
+      "challenge_conf_penalty": 0.1
+    },
+    "versions": {
+      "engine": "m11@v1",
+      "rubrics": "r1",
+      "profile_weights": "w1"
+    },
+    "matched": 23,
+    "agreement_rate": 0.7667,
+    "false_go_on_nogo_count": 1,
+    "human_nogo_count": 10,
+    "false_go_on_nogo_rate": 0.1,
+    "confusion_matrix": {
+      "GO": {
+        "GO": 8,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "PIVOT": {
+        "GO": 3,
+        "PIVOT": 6,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "NO-GO": {
+        "GO": 1,
+        "PIVOT": 3,
+        "NO-GO": 6,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "GO": 0,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 3
+      }
+    }
+  },
+  "after_v2": {
+    "thresholds": {
+      "T_go": 72.0,
+      "T_no": 52.0,
+      "floor": 1.8,
+      "min_confidence": 0.5,
+      "min_sources": 3,
+      "min_platforms": 2,
+      "duplicate_diff_override": 3.0,
+      "sensitivity_weight_delta": 0.2,
+      "sensitivity_score_delta": 1.0,
+      "challenge_penalty": 0.5,
+      "challenge_max_penalty": 1.0,
+      "challenge_conf_penalty": 0.1
+    },
+    "versions": {
+      "engine": "m11@v1",
+      "rubrics": "r1",
+      "profile_weights": "w2"
+    },
+    "matched": 27,
+    "agreement_rate": 0.9,
+    "false_go_on_nogo_count": 0,
+    "human_nogo_count": 10,
+    "false_go_on_nogo_rate": 0.0,
+    "confusion_matrix": {
+      "GO": {
+        "GO": 8,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "PIVOT": {
+        "GO": 1,
+        "PIVOT": 8,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "NO-GO": {
+        "GO": 0,
+        "PIVOT": 2,
+        "NO-GO": 8,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "GO": 0,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 3
+      }
+    }
+  }
+}

@@ -6,7 +6,10 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, Field
 
-DEFAULT_ALLOWLIST_PATH = Path(__file__).resolve().parents[3] / "config" / "allowlist.yaml"
+_RESOLVED_FILE = Path(__file__).resolve()
+DEFAULT_ALLOWLIST_PATH = (
+    _RESOLVED_FILE.parents[3] if len(_RESOLVED_FILE.parents) > 3 else Path("/app")
+) / "config" / "allowlist.yaml"
 
 
 class DomainPolicy(BaseModel):

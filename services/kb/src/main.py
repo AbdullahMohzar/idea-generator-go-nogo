@@ -20,7 +20,10 @@ logger = configure_logging("kb")
 
 SEARCH_COUNTER = Counter("kb_search_total", "Total M6 /search queries")
 CARDS_GAUGE = Gauge("kb_cards_total", "Total deduplicated cards indexed in M6")
-DEFAULT_SNAPSHOT_PATH = Path(__file__).resolve().parents[3] / "data" / "snapshot_cards.jsonl.gz"
+_RESOLVED_FILE = Path(__file__).resolve()
+DEFAULT_SNAPSHOT_PATH = (
+    _RESOLVED_FILE.parents[3] if len(_RESOLVED_FILE.parents) > 3 else Path("/app")
+) / "data" / "snapshot_cards.jsonl.gz"
 
 
 class IngestRequest(BaseModel):

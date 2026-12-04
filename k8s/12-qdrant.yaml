@@ -46,6 +46,8 @@ spec:
           volumeMounts:
             - name: qdrant-data
               mountPath: /qdrant/storage
+            - name: qdrant-snapshots
+              mountPath: /qdrant/snapshots
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -69,6 +71,9 @@ spec:
             limits:
               cpu: "500m"
               memory: "512Mi"
+      volumes:
+        - name: qdrant-snapshots
+          emptyDir: {}
   volumeClaimTemplates:
     - metadata:
         name: qdrant-data
