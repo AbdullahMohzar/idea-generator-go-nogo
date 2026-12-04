@@ -1,3 +1,5 @@
+import { motion } from "framer-motion";
+import { Compass, Sparkles } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { apiClient } from "../api/client";
 import type { RunEvent, RunState } from "../types/api";
@@ -8,7 +10,9 @@ interface Props {
   token: string;
 }
 
-export function DiscoverView({ token }: Props) {
+const NICHE_CHIPS = ["devtools", "ai-agents", "fintech", "edtech", "security"];
+
+export function DiscoverView({ token }: Readonly<Props>) {
   const [nicheWish, setNicheWish] = useState("");
   const [runState, setRunState] = useState<RunState | null>(null);
   const [events, setEvents] = useState<RunEvent[]>([]);
@@ -39,7 +43,21 @@ export function DiscoverView({ token }: Props) {
   return (
     <div>
       <div className="card">
-        <h2 style={{ marginTop: 0 }}>Discover Ideas (U2)</h2>
+        <div className="row-between" style={{ marginBottom: 8 }}>
+          <h2 style={{ margin: 0 }}>Discover Ideas (U2)</h2>
+          <div className="row-gap">
+            {NICHE_CHIPS.map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                className={nicheWish === chip ? "chip-btn badge-cache" : "chip-btn"}
+                onClick={() => setNicheWish(chip)}
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
+        </div>
         <p className="muted">
           Proposes project ideas fitted to your saved profile and gaps in the 1,782-card KB, debated
           by Ideator, Gap Analyst, and Skeptic.
@@ -53,7 +71,8 @@ export function DiscoverView({ token }: Props) {
             placeholder="Optional niche (e.g. devtools, Postgres CI, ai-agents)..."
           />
           <button className="primary" type="submit" disabled={loading}>
-            {loading ? "Debating & Scoring..." : "Discover Ideas"}
+            <Compass size={16} aria-hidden="true" />
+            <span>{loading ? "Debating & Scoring..." : "Discover Ideas"}</span>
           </button>
         </form>
       </div>
@@ -68,17 +87,18 @@ export function DiscoverView({ token }: Props) {
 
       {runState && runState.discover_results.length > 0 && (
         <div className="card">
-          <h3 style={{ marginTop: 0 }}>Ranked Discover Results</h3>
+          <div className="row-gap" style={{ marginBottom: 12 }}>
+            <Sparkles size={17} aria-hidden="true" />
+            <h3 style={{ margin: 0 }}>Ranked Discover Results</h3>
+          </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {runState.discover_results.map((item, idx) => (
-              <div
+              <motion.div
                 key={item.candidate_id}
-                style={{
-                  padding: 12,
-                  borderRadius: 8,
-                  background: "var(--panel-2)",
-                  border: "1px solid var(--border)",
-                }}
+                className="card-subtle"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, delay: idx * 0.05 }}
               >
                 <div className="row-between">
                   <div>
@@ -115,7 +135,7 @@ export function DiscoverView({ token }: Props) {
                     />
                   </div>
                 )}
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>

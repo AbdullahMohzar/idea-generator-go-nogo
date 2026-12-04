@@ -1,3 +1,5 @@
+import { motion } from "framer-motion";
+import { Activity, DollarSign, RefreshCw, ShieldAlert, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 import { apiClient } from "../api/client";
 import type { DashboardSummary, DriftReport, TraceRecord } from "../types/api";
@@ -6,7 +8,7 @@ interface Props {
   token: string;
 }
 
-export function AgentOpsView({ token }: Props) {
+export function AgentOpsView({ token }: Readonly<Props>) {
   const [dashboard, setDashboard] = useState<DashboardSummary | null>(null);
   const [drift, setDrift] = useState<DriftReport | null>(null);
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
@@ -40,53 +42,108 @@ export function AgentOpsView({ token }: Props) {
     setTrace(data);
   }
 
+  const latencyEntries = dashboard ? Object.entries(dashboard.avg_latency_ms_by_agent) : [];
+  const maxLatency = Math.max(1, ...latencyEntries.map(([, val]) => val));
+
   return (
     <div>
       <div className="card">
-        <div className="row-between" style={{ marginBottom: 12 }}>
+        <div className="row-between" style={{ marginBottom: 14 }}>
           <h2 style={{ margin: 0 }}>AgenticOps Dashboard (M13)</h2>
           <button type="button" onClick={() => void loadAll()}>
-            Refresh Metrics
+            <RefreshCw size={14} aria-hidden="true" />
+            <span>Refresh Metrics</span>
           </button>
         </div>
         {error && <div className="alert alert-error">{error}</div>}
         {dashboard && (
           <div className="grid-4">
-            <div className="card" style={{ margin: 0 }}>
-              <div className="muted">Cost / Verdict</div>
-              <strong>${dashboard.cost_per_verdict.toFixed(4)}</strong>
+            <div className="card-subtle">
+              <div className="row-gap muted">
+                <DollarSign size={14} aria-hidden="true" />
+                <span>Cost / Verdict</span>
+              </div>
+              <div className="kpi-value">${dashboard.cost_per_verdict.toFixed(4)}</div>
             </div>
-            <div className="card" style={{ margin: 0 }}>
-              <div className="muted">Cache Hit Rate</div>
-              <strong>{(dashboard.cache_hit_rate * 100).toFixed(1)}%</strong>
+            <div className="card-subtle">
+              <div className="row-gap muted">
+                <Zap size={14} aria-hidden="true" />
+                <span>Cache Hit Rate</span>
+              </div>
+              <div className="kpi-value">{(dashboard.cache_hit_rate * 100).toFixed(1)}%</div>
             </div>
-            <div className="card" style={{ margin: 0 }}>
-              <div className="muted">Fallbacks / Blocked</div>
-              <strong>
+            <div className="card-subtle">
+              <div className="row-gap muted">
+                <ShieldAlert size={14} aria-hidden="true" />
+                <span>Fallbacks / Blocked</span>
+              </div>
+              <div className="kpi-value">
                 {dashboard.fallback_count} / {dashboard.blocked_injections}
-              </strong>
+              </div>
             </div>
-            <div className="card" style={{ margin: 0 }}>
-              <div className="muted">Total Runs / Approvals</div>
-              <strong>
+            <div className="card-subtle">
+              <div className="row-gap muted">
+                <Activity size={14} aria-hidden="true" />
+                <span>Total Runs / Approvals</span>
+              </div>
+              <div className="kpi-value">
                 {dashboard.total_runs} / {dashboard.approvals}
-              </strong>
+              </div>
             </div>
           </div>
         )}
       </div>
 
-      {drift && (
-        <div className="card">
-          <h3 style={{ marginTop: 0 }}>Latest Drift Report</h3>
-          <p>
-            Cards: <strong>{drift.total_cards}</strong> · Sources:{" "}
-            <strong>{drift.sources_active}</strong> · Freshness OK:{" "}
-            <strong>{String(drift.freshness_ok)}</strong> · TVD Shift:{" "}
-            <strong>{drift.distribution_shift_tvd}</strong>
-          </p>
-        </div>
-      )}
+      <div className="grid-2">
+        {latencyEntries.length > 0 && (
+          <div className="card">
+            <h3 style={{ marginTop: 0 }}>Average Agent Latency (ms)</h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {latencyEntries.map(([agent, ms]) => (
+                <div key={agent}>
+                  <div className="row-between" style={{ fontSize: "0.84rem" }}>
+                    <code>{agent}</code>
+                    <strong>{ms.toFixed(1)} ms</strong>
+                  </div>
+                  <div className="bar-track" style={{ height: 8, margin: "4px 0" }}>
+                    <motion.div
+                      className="bar-fill"
+                      initial={{ width: 0 }}
+                      animate={{ width: `${Math.max(4, (ms / maxLatency) * 100)}%` }}
+                      transition={{ duration: 0.45 }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {drift && (
+          <div className="card">
+            <h3 style={{ marginTop: 0 }}>Latest Drift Report</h3>
+            <div className="row-gap" style={{ marginBottom: 10 }}>
+              <span className={drift.freshness_ok ? "badge badge-go" : "badge badge-nogo"}>
+                Freshness: {drift.freshness_ok ? "OK" : "STALE"}
+              </span>
+              <span className={drift.drift_detected ? "badge badge-pivot" : "badge badge-cache"}>
+                Drift Detected: {String(drift.drift_detected)}
+              </span>
+            </div>
+            <p className="muted">
+              Cards: <strong>{drift.total_cards}</strong> · Sources:{" "}
+              <strong>{drift.sources_active}</strong> · TVD Shift:{" "}
+              <strong>{drift.distribution_shift_tvd}</strong>
+            </p>
+            <div className="bar-track">
+              <div
+                className="bar-fill"
+                style={{ width: `${Math.min(100, drift.distribution_shift_tvd * 100)}%` }}
+              />
+            </div>
+          </div>
+        )}
+      </div>
 
       {dashboard && dashboard.recent_runs.length > 0 && (
         <div className="card">
