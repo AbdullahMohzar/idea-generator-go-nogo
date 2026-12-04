@@ -1,4 +1,14 @@
-import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  ExternalLink,
+  ShieldAlert,
+  Sparkles,
+  XCircle,
+} from "lucide-react";
+import { useMemo, useState } from "react";
 import type {
   DimensionName,
   EvidenceItem,
@@ -6,6 +16,8 @@ import type {
   VerdictResult,
   WhatIfOption,
 } from "../types/api";
+import { RadarChart } from "./RadarChart";
+import { ScoreRing } from "./ScoreRing";
 
 interface Props {
   verdict: VerdictResult;
@@ -21,12 +33,28 @@ function verdictBadgeClass(label: VerdictLabel): string {
   return "badge badge-insufficient";
 }
 
-export function VerdictCard({ verdict, evidenceItems = [], onWhatIf, onChallenge }: Props) {
+export function VerdictCard({
+  verdict,
+  evidenceItems = [],
+  onWhatIf,
+  onChallenge,
+}: Readonly<Props>) {
   const [challengeDim, setChallengeDim] = useState<DimensionName | null>(null);
   const [challengeClaim, setChallengeClaim] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const evidenceMap = new Map(evidenceItems.map((e) => [e.evidence_id, e]));
+  const evidenceMap = useMemo(
+    () => new Map(evidenceItems.map((e) => [e.evidence_id, e])),
+    [evidenceItems],
+  );
+
+  const radarValues = useMemo(() => {
+    const map = {} as Record<DimensionName, number>;
+    for (const item of verdict.scores) {
+      map[item.dimension] = item.score;
+    }
+    return map;
+  }, [verdict.scores]);
 
   async function submitChallenge(dim: DimensionName) {
     if (!onChallenge || !challengeClaim.trim()) return;
@@ -51,22 +79,42 @@ export function VerdictCard({ verdict, evidenceItems = [], onWhatIf, onChallenge
   }
 
   return (
-    <div className="card" data-testid="verdict-card">
-      <div className="row-between" style={{ marginBottom: 12 }}>
-        <div className="row-gap">
-          <span className={verdictBadgeClass(verdict.verdict)}>{verdict.verdict}</span>
-          {verdict.stability === "BORDERLINE" ? (
-            <span className="badge badge-borderline">
-              BORDERLINE ({verdict.sensitivity.flipped}/{verdict.sensitivity.runs} flips)
-            </span>
-          ) : (
-            <span className="badge badge-cache">STABLE</span>
-          )}
-          <span className="muted">Version {verdict.version}</span>
-        </div>
-        <div>
-          <strong>Score: {verdict.score.toFixed(1)} / 100</strong> · Confidence:{" "}
-          <strong>{(verdict.confidence * 100).toFixed(0)}%</strong>
+    <motion.div
+      className="card"
+      data-testid="verdict-card"
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
+      <div className="row-between" style={{ marginBottom: 16 }}>
+        <div className="row-gap" style={{ gap: 16 }}>
+          <ScoreRing score={verdict.score} verdict={verdict.verdict} />
+          <div>
+            <div className="row-gap" style={{ marginBottom: 8 }}>
+              <span className={verdictBadgeClass(verdict.verdict)} style={{ fontSize: "0.95rem" }}>
+                {verdict.verdict}
+              </span>
+              {verdict.stability === "BORDERLINE" ? (
+                <span className="badge badge-borderline">
+                  <AlertTriangle size={13} aria-hidden="true" />
+                  <span>
+                    BORDERLINE ({verdict.sensitivity.flipped}/{verdict.sensitivity.runs} flips)
+                  </span>
+                </span>
+              ) : (
+                <span className="badge badge-cache">
+                  <CheckCircle2 size={13} aria-hidden="true" />
+                  <span>STABLE</span>
+                </span>
+              )}
+              <span className="badge badge-cache">Version {verdict.version}</span>
+            </div>
+            <div className="muted">
+              Score: <strong>{verdict.score.toFixed(1)} / 100</strong> · Confidence:{" "}
+              <strong>{(verdict.confidence * 100).toFixed(0)}%</strong> · Engine{" "}
+              <code>{verdict.versions.engine}</code>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -76,49 +124,76 @@ export function VerdictCard({ verdict, evidenceItems = [], onWhatIf, onChallenge
           instead of guessing.
         </div>
       ) : (
-        <p style={{ marginTop: 0 }}>{verdict.reason}</p>
+        <p style={{ marginTop: 0, fontSize: "0.95rem" }}>{verdict.reason}</p>
       )}
 
       {verdict.stability === "BORDERLINE" && verdict.sensitivity.flips.length > 0 && (
-        <div className="alert alert-warn">
+        <motion.div
+          className="alert alert-warn"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+        >
           <strong>Sensitivity Flip Warning:</strong> Verdict changes under{" "}
           {verdict.sensitivity.flips
             .slice(0, 3)
             .map((f) => `${f.perturbation} -> ${f.new_verdict} (${f.new_score})`)
             .join("; ")}
-        </div>
+        </motion.div>
       )}
 
-      <h4>Hard Gates</h4>
-      <div className="grid-4" style={{ marginBottom: 16 }}>
-        {Object.entries(verdict.gates).map(([gateName, gate]) => (
-          <div key={gateName} className="card" style={{ margin: 0, padding: 10 }}>
-            <div className="row-between">
-              <strong style={{ textTransform: "capitalize" }}>{gateName}</strong>
-              <span className={gate.status === "pass" ? "badge badge-go" : "badge badge-nogo"}>
-                {gate.status.toUpperCase()}
-              </span>
-            </div>
-            <p className="muted" style={{ margin: "6px 0 0" }}>
-              {gate.reason}
-            </p>
+      <div className="grid-2" style={{ alignItems: "center", marginBottom: 18 }}>
+        <div className="card-subtle" style={{ display: "flex", justifyContent: "center" }}>
+          <RadarChart
+            series={[
+              {
+                label: `v${verdict.version}`,
+                color: "var(--accent-bright)",
+                fill: "rgba(96, 165, 250, 0.24)",
+                values: radarValues,
+              },
+            ]}
+          />
+        </div>
+
+        <div>
+          <h4 style={{ marginTop: 0 }}>Hard Gates</h4>
+          <div className="grid-2" style={{ gap: 10 }}>
+            {Object.entries(verdict.gates).map(([gateName, gate]) => {
+              const passed = gate.status === "pass";
+              return (
+                <div key={gateName} className="card-subtle" style={{ padding: 10 }}>
+                  <div className="row-between">
+                    <strong style={{ textTransform: "capitalize" }}>{gateName}</strong>
+                    <span className={passed ? "badge badge-go" : "badge badge-nogo"}>
+                      {passed ? (
+                        <CheckCircle2 size={12} aria-hidden="true" />
+                      ) : (
+                        <XCircle size={12} aria-hidden="true" />
+                      )}
+                      <span>{gate.status.toUpperCase()}</span>
+                    </span>
+                  </div>
+                  <p className="muted" style={{ margin: "6px 0 0", fontSize: "0.8rem" }}>
+                    {gate.reason}
+                  </p>
+                </div>
+              );
+            })}
           </div>
-        ))}
+        </div>
       </div>
 
       <h4>Six Scored Dimensions (with Evidence &amp; Challenge)</h4>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        {verdict.scores.map((dim) => {
+        {verdict.scores.map((dim, idx) => {
           const weight = verdict.weights[dim.dimension] ?? 0;
           return (
-            <div
+            <motion.div
               key={dim.dimension}
-              style={{
-                padding: 12,
-                borderRadius: 8,
-                background: "var(--panel-2)",
-                border: "1px solid var(--border)",
-              }}
+              className="card-subtle"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, delay: idx * 0.04 }}
             >
               <div className="row-between">
                 <div>
@@ -137,15 +212,21 @@ export function VerdictCard({ verdict, evidenceItems = [], onWhatIf, onChallenge
                         setChallengeClaim(dim.reason);
                       }}
                     >
-                      Challenge
+                      <ShieldAlert size={14} aria-hidden="true" />
+                      <span>Challenge</span>
                     </button>
                   )}
                 </div>
               </div>
               <div className="bar-track">
-                <div className="bar-fill" style={{ width: `${(dim.score / 5) * 100}%` }} />
+                <motion.div
+                  className="bar-fill"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${(dim.score / 5) * 100}%` }}
+                  transition={{ duration: 0.55, delay: idx * 0.05 }}
+                />
               </div>
-              <p style={{ margin: "4px 0" }}>{dim.reason}</p>
+              <p style={{ margin: "4px 0 8px" }}>{dim.reason}</p>
               <div className="row-gap">
                 {dim.evidence_ids.length === 0 ? (
                   <span className="muted">No evidence cited</span>
@@ -161,7 +242,10 @@ export function VerdictCard({ verdict, evidenceItems = [], onWhatIf, onChallenge
                         className="badge badge-cache"
                         title={ev.quote}
                       >
-                        [{eid}] ({ev.source})
+                        <span>
+                          [{eid}] ({ev.source})
+                        </span>
+                        <ExternalLink size={11} aria-hidden="true" />
                       </a>
                     ) : (
                       <span key={eid} className="badge badge-cache">
@@ -172,49 +256,53 @@ export function VerdictCard({ verdict, evidenceItems = [], onWhatIf, onChallenge
                 )}
               </div>
 
-              {challengeDim === dim.dimension && (
-                <div className="row-gap" style={{ marginTop: 10 }}>
-                  <input
-                    style={{ flex: 1 }}
-                    value={challengeClaim}
-                    onChange={(e) => setChallengeClaim(e.target.value)}
-                    placeholder="Enter claim or objection to verify against M6 evidence..."
-                  />
-                  <button
-                    type="button"
-                    className="primary"
-                    disabled={busy}
-                    onClick={() => void submitChallenge(dim.dimension)}
+              <AnimatePresence>
+                {challengeDim === dim.dimension && (
+                  <motion.div
+                    className="row-gap"
+                    style={{ marginTop: 10 }}
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
                   >
-                    Verify Claim
-                  </button>
-                  <button type="button" onClick={() => setChallengeDim(null)}>
-                    Cancel
-                  </button>
-                </div>
-              )}
-            </div>
+                    <input
+                      style={{ flex: 1 }}
+                      value={challengeClaim}
+                      onChange={(e) => setChallengeClaim(e.target.value)}
+                      placeholder="Enter claim or objection to verify against M6 evidence..."
+                    />
+                    <button
+                      type="button"
+                      className="primary"
+                      disabled={busy}
+                      onClick={() => void submitChallenge(dim.dimension)}
+                    >
+                      Verify Claim
+                    </button>
+                    <button type="button" onClick={() => setChallengeDim(null)}>
+                      Cancel
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
           );
         })}
       </div>
 
       {verdict.what_would_make_go.length > 0 && (
-        <div style={{ marginTop: 16 }}>
+        <div style={{ marginTop: 18 }}>
           <h4>What Would Make This GO? (U7)</h4>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {verdict.what_would_make_go.map((opt, idx) => (
+            {verdict.what_would_make_go.map((opt) => (
               <div
-                key={idx}
-                className="row-between"
-                style={{
-                  padding: 10,
-                  borderRadius: 8,
-                  background: "var(--panel-2)",
-                  border: "1px solid var(--border)",
-                }}
+                key={`${opt.dimension ?? "opt"}-${opt.change}-${opt.new_score}`}
+                className="card-subtle row-between"
               >
-                <div>
-                  {opt.change} →{" "}
+                <div className="row-gap">
+                  <Sparkles size={15} aria-hidden="true" />
+                  <span>{opt.change}</span>
+                  <ArrowRight size={14} aria-hidden="true" />
                   <strong>
                     {opt.new_verdict} ({opt.new_score.toFixed(1)}, {opt.new_stability})
                   </strong>
@@ -234,6 +322,6 @@ export function VerdictCard({ verdict, evidenceItems = [], onWhatIf, onChallenge
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

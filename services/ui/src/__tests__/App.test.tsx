@@ -3,8 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { HistoryCompareView } from "../components/HistoryCompareView";
 import { ProfileView } from "../components/ProfileView";
+import { ThemeSwitcher } from "../components/ThemeSwitcher";
 import { ValidateView } from "../components/ValidateView";
 import { VerdictCard } from "../components/VerdictCard";
+import { ThemeProvider } from "../theme/ThemeContext";
 import type { DimensionName, RunState, StudentProfile, VerdictResult } from "../types/api";
 
 const ALL_DIMS: DimensionName[] = [
@@ -264,7 +266,37 @@ describe("M1 Web UI Component Tests", () => {
     await user.click(screen.getByRole("button", { name: "Compare Ideas" }));
     await waitFor(() => expect(screen.getByTestId("compare-table")).toBeInTheDocument());
     expect(screen.getByText("demand_pain")).toBeInTheDocument();
+    expect(screen.getByTestId("radar-chart")).toBeInTheDocument();
 
     vi.unstubAllGlobals();
+  });
+
+  it("switches across all 4 themes and toggles 3D background preference", async () => {
+    const user = userEvent.setup();
+    render(
+      <ThemeProvider>
+        <ThemeSwitcher />
+      </ThemeProvider>,
+    );
+
+    await user.click(screen.getByTestId("theme-btn-emerald"));
+    expect(document.documentElement.dataset.theme).toBe("emerald");
+
+    await user.click(screen.getByTestId("theme-btn-amber"));
+    expect(document.documentElement.dataset.theme).toBe("amber");
+
+    await user.click(screen.getByTestId("theme-btn-daylight"));
+    expect(document.documentElement.dataset.theme).toBe("daylight");
+
+    const toggleBtn = screen.getByTestId("toggle-3d-btn");
+    expect(toggleBtn).toHaveAttribute("aria-pressed", "true");
+    await user.click(toggleBtn);
+    expect(toggleBtn).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("renders ScoreRing and 6-dimension RadarChart inside VerdictCard", () => {
+    render(<VerdictCard verdict={makeVerdict()} />);
+    expect(screen.getByTestId("score-ring")).toBeInTheDocument();
+    expect(screen.getByTestId("radar-chart")).toBeInTheDocument();
   });
 });

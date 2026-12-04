@@ -1,3 +1,5 @@
+import { motion } from "framer-motion";
+import { HelpCircle, ShieldCheck, Wallet } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { apiClient } from "../api/client";
 import type { DimensionName, RunEvent, RunState, WhatIfOption } from "../types/api";
@@ -9,7 +11,34 @@ interface Props {
   initialRun?: RunState | null;
 }
 
-export function ValidateView({ token, initialRun = null }: Props) {
+const VALIDATE_PRESETS = [
+  {
+    id: "vague",
+    label: "Vague Idea (triggers U5)",
+    title: "DevTool Helper",
+    text: "A developer tool for teams",
+    hours: "",
+    deep: false,
+  },
+  {
+    id: "deep",
+    label: "K8s Policy Visualizer (U4 Deep Search)",
+    title: "Kubernetes Policy Diff Visualizer",
+    text: "Visualizes Calico NetworkPolicy graphs and simulates egress blocks in CI pull requests before applying YAML.",
+    hours: "140",
+    deep: true,
+  },
+  {
+    id: "pg",
+    label: "Postgres Migration Guard (Standard)",
+    title: "SchemaGuard CI for Postgres",
+    text: "Detects breaking PostgreSQL schema migrations, table locks, and index drops automatically on every GitHub pull request.",
+    hours: "130",
+    deep: false,
+  },
+];
+
+export function ValidateView({ token, initialRun = null }: Readonly<Props>) {
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
   const [estHours, setEstHours] = useState("");
@@ -78,14 +107,14 @@ export function ValidateView({ token, initialRun = null }: Props) {
   }
 
   async function handleWhatIf(opt: WhatIfOption) {
-    if (!runState || !runState.idea_id) return;
+    if (!runState?.idea_id) return;
     const { data } = await apiClient.whatIf(token, runState.idea_id, runState.run_id, opt);
     setRunState({ ...runState, verdict: data.simulated_verdict });
     await refreshEvents(runState.run_id);
   }
 
   async function handleChallenge(dimension: DimensionName, claim: string) {
-    if (!runState || !runState.idea_id) return;
+    if (!runState?.idea_id) return;
     const { data } = await apiClient.challenge(token, runState.idea_id, {
       run_id: runState.run_id,
       dimension,
@@ -98,12 +127,33 @@ export function ValidateView({ token, initialRun = null }: Props) {
   return (
     <div>
       <div className="card">
-        <h2 style={{ marginTop: 0 }}>Validate Your Idea (U4, U5, U6, U7, U8, U10)</h2>
+        <div className="row-between" style={{ marginBottom: 10 }}>
+          <h2 style={{ margin: 0 }}>Validate Your Idea (U4, U5, U6, U7, U8, U10)</h2>
+          <div className="row-gap">
+            {VALIDATE_PRESETS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className="chip-btn"
+                onClick={() => {
+                  setTitle(p.title);
+                  setText(p.text);
+                  setEstHours(p.hours);
+                  setDeepSearch(p.deep);
+                }}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {error && <div className="alert alert-error">{error}</div>}
+
         <form onSubmit={handleSubmit}>
           <div className="grid-2">
             <label>
-              Idea Title
+              <span>Idea Title</span>
               <input
                 required
                 minLength={2}
@@ -113,7 +163,7 @@ export function ValidateView({ token, initialRun = null }: Props) {
               />
             </label>
             <label>
-              Optional Estimated Effort (hours)
+              <span>Optional Estimated Effort (hours)</span>
               <input
                 type="number"
                 min={1}
@@ -124,7 +174,7 @@ export function ValidateView({ token, initialRun = null }: Props) {
             </label>
           </div>
           <label>
-            Idea Description (who is it for, what pain does it solve?)
+            <span>Idea Description (who is it for, what pain does it solve?)</span>
             <textarea
               required
               minLength={5}
@@ -135,16 +185,17 @@ export function ValidateView({ token, initialRun = null }: Props) {
             />
           </label>
           <div className="row-between">
-            <label style={{ flexDirection: "row", alignItems: "center", gap: 8, margin: 0 }}>
+            <label className="inline-check">
               <input
                 type="checkbox"
                 checked={deepSearch}
                 onChange={(e) => setDeepSearch(e.target.checked)}
               />
-              Enable expensive Deep Search (triggers U4 budget approval prompt)
+              <span>Enable expensive Deep Search (triggers U4 budget approval prompt)</span>
             </label>
             <button className="primary" type="submit" disabled={loading}>
-              {loading ? "Validating..." : "Run Validation"}
+              <ShieldCheck size={16} aria-hidden="true" />
+              <span>{loading ? "Validating..." : "Run Validation"}</span>
             </button>
           </div>
         </form>
@@ -157,9 +208,18 @@ export function ValidateView({ token, initialRun = null }: Props) {
       )}
 
       {runState?.status === "waiting_for_answer" && runState.clarifying_question && (
-        <div className="card alert alert-warn" data-testid="clarifying-question-box">
-          <strong>Clarifying Question (U5):</strong> {runState.clarifying_question}
-          <form onSubmit={handleClarify} className="row-gap" style={{ marginTop: 10 }}>
+        <motion.div
+          className="card alert alert-warn"
+          data-testid="clarifying-question-box"
+          initial={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+        >
+          <div className="row-gap" style={{ marginBottom: 6 }}>
+            <HelpCircle size={17} aria-hidden="true" />
+            <strong>Clarifying Question (U5):</strong>
+          </div>
+          <p style={{ margin: "0 0 10px" }}>{runState.clarifying_question}</p>
+          <form onSubmit={handleClarify} className="row-gap">
             <input
               style={{ flex: 1 }}
               required
@@ -172,13 +232,22 @@ export function ValidateView({ token, initialRun = null }: Props) {
               Submit Answer
             </button>
           </form>
-        </div>
+        </motion.div>
       )}
 
       {runState?.status === "waiting_for_approval" && runState.approval_prompt && (
-        <div className="card alert alert-warn" data-testid="budget-approval-box">
-          <strong>Budget Approval Required (U4):</strong> {runState.approval_prompt.reason}
-          <p style={{ margin: "6px 0" }}>
+        <motion.div
+          className="card alert alert-warn"
+          data-testid="budget-approval-box"
+          initial={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+        >
+          <div className="row-gap" style={{ marginBottom: 6 }}>
+            <Wallet size={17} aria-hidden="true" />
+            <strong>Budget Approval Required (U4):</strong>
+          </div>
+          <p style={{ margin: "0 0 6px" }}>{runState.approval_prompt.reason}</p>
+          <p style={{ margin: "0 0 10px" }}>
             Estimated projected cost:{" "}
             <strong>${runState.approval_prompt.estimated_cost_usd.toFixed(4)}</strong>
           </p>
@@ -200,7 +269,7 @@ export function ValidateView({ token, initialRun = null }: Props) {
               Decline (Stay in Budget)
             </button>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {runState && (
