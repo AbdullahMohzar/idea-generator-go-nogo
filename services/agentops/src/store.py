@@ -8,7 +8,10 @@ from pydantic import BaseModel, Field
 
 from shared.schemas.trace import TraceRecord
 
-DEFAULT_TRACES_DIR = Path(__file__).resolve().parents[3] / "traces"
+_RESOLVED_FILE = Path(__file__).resolve()
+DEFAULT_TRACES_DIR = (
+    _RESOLVED_FILE.parents[3] if len(_RESOLVED_FILE.parents) > 3 else Path("/app")
+) / "traces"
 
 
 class RunSummary(BaseModel):

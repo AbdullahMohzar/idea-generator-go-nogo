@@ -6,7 +6,7 @@
   2. The M5 pod (tool-layer) CAN reach external internet.
 #>
 param([string]$Namespace = "idea-validator")
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 
 Write-Host "1. Testing external internet egress from non-M5 pod (deployment/verdict) -> MUST FAIL..."
 $nonM5Blocked = $false

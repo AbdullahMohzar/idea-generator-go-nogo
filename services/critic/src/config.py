@@ -6,7 +6,10 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, Field
 
-DEFAULT_BUDGETS_PATH = Path(__file__).resolve().parents[3] / "config" / "budgets.yaml"
+_RESOLVED_FILE = Path(__file__).resolve()
+DEFAULT_BUDGETS_PATH = (
+    _RESOLVED_FILE.parents[3] if len(_RESOLVED_FILE.parents) > 3 else Path("/app")
+) / "config" / "budgets.yaml"
 
 
 class RunCapsConfig(BaseModel):

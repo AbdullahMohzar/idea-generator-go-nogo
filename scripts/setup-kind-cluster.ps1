@@ -4,7 +4,7 @@
   Creates an idempotent local kind cluster with a localhost:5001 Docker registry,
   Calico CNI (enforcing Kubernetes NetworkPolicy), ingress-nginx, and metrics-server.
 #>
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 
 $ClusterName = "idea-validator"
 $RegistryName = "kind-registry"
@@ -18,15 +18,21 @@ foreach ($tool in @("docker", "kind", "kubectl")) {
 }
 
 Write-Host "1. Ensuring local Docker registry '$RegistryName' on localhost:$RegistryPort..."
-$regRunning = docker inspect -f '{{.State.Running}}' $RegistryName 2>$null
-if ($LASTEXITCODE -ne 0) {
+$existingReg = @(& docker ps -a --format '{{.Names}}')
+if ($existingReg -notcontains $RegistryName) {
     docker run -d --restart=always -p "127.0.0.1:${RegistryPort}:5000" --network bridge --name $RegistryName registry:2 | Out-Null
-} elseif ($regRunning -ne "true") {
-    docker start $RegistryName | Out-Null
+} else {
+    $regRunning = docker inspect -f '{{.State.Running}}' $RegistryName
+    if ($regRunning -ne "true") {
+        docker start $RegistryName | Out-Null
+    }
 }
 
 Write-Host "2. Checking if kind cluster '$ClusterName' exists..."
-$clusters = kind get clusters 2>$null
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+$clusters = @(kind get clusters 2>$null)
+$ErrorActionPreference = $prevEap
 if ($clusters -notcontains $ClusterName) {
     $kindConfig = @"
 kind: Cluster
@@ -58,6 +64,7 @@ nodes:
     Set-Content -Path $tmpCfg -Value $kindConfig -Encoding UTF8
     try {
         kind create cluster --name $ClusterName --config $tmpCfg
+        if ($LASTEXITCODE -ne 0) { throw "kind create cluster failed with exit code $LASTEXITCODE" }
     } finally {
         Remove-Item $tmpCfg -Force -ErrorAction SilentlyContinue
     }
@@ -100,8 +107,13 @@ kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main
 
 Write-Host "6. Installing metrics-server (with --kubelet-insecure-tls for kind)..."
 kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
-kubectl -n kube-system patch deployment metrics-server --type='json' `
-  -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]' 2>$null
+$msArgs = kubectl -n kube-system get deployment metrics-server -o jsonpath='{.spec.template.spec.containers[0].args}'
+if ($msArgs -notmatch '--kubelet-insecure-tls') {
+    $patchFile = [System.IO.Path]::GetTempFileName()
+    '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]' | Set-Content -Path $patchFile -Encoding Ascii
+    kubectl -n kube-system patch deployment metrics-server --type=json --patch-file $patchFile
+    Remove-Item $patchFile -Force -ErrorAction SilentlyContinue
+}
 
 Write-Host "7. Creating namespace '$Namespace'..."
 kubectl create namespace $Namespace --dry-run=client -o yaml | kubectl apply -f -

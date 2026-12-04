@@ -12,7 +12,8 @@ def load_registry(
     rubrics_dir: str | Path | None = None,
     config_dir: str | Path | None = None,
 ) -> dict[str, object]:
-    repo_root = Path(__file__).resolve().parents[3]
+    resolved_file = Path(__file__).resolve()
+    repo_root = resolved_file.parents[3] if len(resolved_file.parents) > 3 else Path("/app")
     r_dir = Path(rubrics_dir or os.getenv("RUBRICS_DIR") or (repo_root / "rubrics"))
     c_dir = Path(config_dir or os.getenv("CONFIG_DIR") or (repo_root / "config"))
 

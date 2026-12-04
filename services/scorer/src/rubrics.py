@@ -7,7 +7,10 @@ import yaml
 
 from shared.schemas.scoring import DimensionName, RubricDefinition
 
-DEFAULT_RUBRICS_DIR = Path(__file__).resolve().parents[3] / "rubrics"
+_RESOLVED_FILE = Path(__file__).resolve()
+DEFAULT_RUBRICS_DIR = (
+    _RESOLVED_FILE.parents[3] if len(_RESOLVED_FILE.parents) > 3 else Path("/app")
+) / "rubrics"
 
 
 def load_rubrics(rubrics_dir: str | Path | None = None) -> dict[DimensionName, RubricDefinition]:

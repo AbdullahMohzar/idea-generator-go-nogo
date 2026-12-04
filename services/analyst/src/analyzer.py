@@ -145,10 +145,14 @@ def analyze_cards(cards: list[IdeaCard], *, top_niches: int = 20) -> NicheAnalys
 
 
 def load_cards_from_default_snapshot() -> list[IdeaCard]:
+    resolved_file = Path(__file__).resolve()
+    default_snap = (
+        resolved_file.parents[3] if len(resolved_file.parents) > 3 else Path("/app")
+    ) / "data" / "snapshot_cards.jsonl.gz"
     snap = Path(
         os.getenv(
             "KB_SNAPSHOT_PATH",
-            str(Path(__file__).resolve().parents[3] / "data" / "snapshot_cards.jsonl.gz"),
+            str(default_snap),
         )
     )
     if not snap.exists():

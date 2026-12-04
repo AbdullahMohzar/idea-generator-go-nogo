@@ -9,7 +9,7 @@ param(
     [string]$Registry = "localhost:5001",
     [string]$Namespace = "idea-validator"
 )
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 
 if (-not $Tag) {
     $Tag = (git rev-parse --short HEAD).Trim()
@@ -79,16 +79,13 @@ kubectl -n $Namespace delete job db-migrate --ignore-not-found=true
 (Get-Content k8s/15-migrate-job.yaml -Raw).Replace("localhost:5001/gateway:v1", "${Registry}/gateway:${Tag}") | kubectl apply -f -
 kubectl -n $Namespace wait --for=condition=complete job/db-migrate --timeout=180s
 
-kubectl apply -f k8s/20-core-services.yaml
-kubectl apply -f k8s/21-data-agent-services.yaml
+foreach ($manifest in @("k8s/20-core-services.yaml", "k8s/21-data-agent-services.yaml", "k8s/60-cronjobs.yaml")) {
+    (Get-Content $manifest -Raw).Replace(":v1", ":${Tag}") | kubectl apply -f -
+}
 kubectl apply -f k8s/40-ingress.yaml
 kubectl apply -f k8s/45-hpa-gateway.yaml
 kubectl apply -f k8s/50-network-policies.yaml
-kubectl apply -f k8s/60-cronjobs.yaml
 
-foreach ($svc in @("verdict","gateway","ui","tool-layer","scouts","kb","analyst","critic","ideation","scorer","validators","agentops","orchestrator")) {
-    kubectl -n $Namespace set image "deployment/${svc}" "${svc}=${Registry}/${svc}:${Tag}"
-}
 foreach ($svc in @("verdict","gateway","ui","tool-layer","scouts","kb","analyst","critic","ideation","scorer","validators","agentops","orchestrator")) {
     kubectl -n $Namespace rollout status "deployment/${svc}" --timeout=180s
 }
