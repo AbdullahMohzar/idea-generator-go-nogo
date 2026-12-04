@@ -24,10 +24,10 @@ jobs:
         run: ruff check .
 
       - name: Type check with mypy
-        run: mypy shared services/verdict
+        run: mypy shared services/verdict services/gateway/src
 
-      - name: Unit tests (M11 Verdict Engine & Rubrics)
-        run: pytest services/verdict -v
+      - name: Unit & API tests (Verdict Engine + M1/M2 Gateway)
+        run: pytest services/verdict services/gateway -v
 
   docker-build-scan:
     runs-on: ubuntu-latest
@@ -41,6 +41,18 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: verdict:${{ github.sha }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL
+
+      - name: Build gateway container image
+        run: docker build -t gateway:${{ github.sha }} -f services/gateway/Dockerfile .
+
+      - name: Scan gateway image for CRITICAL vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: gateway:${{ github.sha }}
           format: table
           exit-code: "1"
           ignore-unfixed: true
