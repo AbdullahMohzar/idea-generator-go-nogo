@@ -1,14 +1,16 @@
-"""M10t Evaluation Script: Base vs Fine-Tuned GGUF vs Hosted on >=60 human-checked examples."""
+"""M10t Evaluation Script: Base vs Fine-Tuned (HF/GGUF) vs Hosted on >=60 human-checked examples."""
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import importlib
 import json
 import re
 import time
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any
 
 from services.scorer.src.scorer import RawModelOutput, _extract_json_block
 from shared.llm import GeminiGroqClient
@@ -82,7 +84,59 @@ def _score_predictions(
     return metrics, failures
 
 
-async def run_eval(eval_file: Path, gguf_path: Path | None, base_hf_id: str | None) -> None:
+def _run_hf_eval(
+    label: str,
+    model_id_or_path: str,
+    rows: list[dict[str, Any]],
+) -> tuple[EvalMetrics, list[dict[str, object]]]:
+    torch: Any = importlib.import_module("torch")
+    transformers: Any = importlib.import_module("transformers")
+
+    tokenizer = transformers.AutoTokenizer.from_pretrained(model_id_or_path)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+    model = transformers.AutoModelForCausalLM.from_pretrained(
+        model_id_or_path,
+        torch_dtype=dtype,
+        device_map="auto" if torch.cuda.is_available() else None,
+    )
+    model.eval()
+
+    preds: list[tuple[str, float, float, set[str], float, float]] = []
+    for idx, row in enumerate(rows):
+        msgs = row["messages"]
+        human_score = float(json.loads(msgs[2]["content"])["score"])
+        valid_ids = set(_ID_IN_TEXT_RE.findall(msgs[1]["content"]))
+        prompt = tokenizer.apply_chat_template(
+            msgs[:2],
+            tokenize=False,
+            add_generation_prompt=True,
+        )
+        inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
+        t0 = time.perf_counter()
+        with torch.no_grad():
+            generated = model.generate(
+                **inputs,
+                max_new_tokens=220,
+                do_sample=False,
+                pad_token_id=tokenizer.pad_token_id,
+            )
+        lat = (time.perf_counter() - t0) * 1000.0
+        new_tokens = generated[0][inputs["input_ids"].shape[1] :]
+        raw = str(tokenizer.decode(new_tokens, skip_special_tokens=True))
+        preds.append((raw, human_score, lat, valid_ids, 0.0, float(idx)))
+
+    return _score_predictions(label, preds)
+
+
+async def run_eval(
+    eval_file: Path,
+    gguf_path: Path | None,
+    base_hf_id: str | None,
+    finetuned_hf_path: str | None = None,
+    output_path: Path | None = None,
+) -> None:
     rows = [
         json.loads(line)
         for line in eval_file.read_text(encoding="utf-8").splitlines()
@@ -91,8 +145,22 @@ async def run_eval(eval_file: Path, gguf_path: Path | None, base_hf_id: str | No
     print(f"Loaded {len(rows)} human-checked eval examples from {eval_file}")
 
     results_table: list[EvalMetrics] = []
+    all_failures: dict[str, list[dict[str, object]]] = {}
 
-    # 1. Fine-tuned GGUF (if provided)
+    if base_hf_id:
+        base_m, base_fail = _run_hf_eval(f"Base ({base_hf_id})", base_hf_id, rows)
+        results_table.append(base_m)
+        all_failures[base_m.name] = base_fail[:3]
+
+    if finetuned_hf_path:
+        ft_hf_m, ft_hf_fail = _run_hf_eval(
+            "Fine-Tuned Qwen2.5-1.5B (Merged)",
+            finetuned_hf_path,
+            rows,
+        )
+        results_table.append(ft_hf_m)
+        all_failures[ft_hf_m.name] = ft_hf_fail[:3]
+
     if gguf_path is not None and gguf_path.exists():
         from llama_cpp import Llama
 
@@ -113,10 +181,8 @@ async def run_eval(eval_file: Path, gguf_path: Path | None, base_hf_id: str | No
             ft_preds.append((raw, human_score, lat, valid_ids, 0.0, float(idx)))
         ft_m, ft_fail = _score_predictions("Fine-Tuned Qwen2.5-1.5B (GGUF)", ft_preds)
         results_table.append(ft_m)
-        if ft_fail:
-            print(f"Sample fine-tuned failure case for report: {ft_fail[0]}")
+        all_failures[ft_m.name] = ft_fail[:3]
 
-    # 2. Hosted Gemini / Groq (if API keys present)
     hosted = GeminiGroqClient()
     if hosted.gemini_api_key or hosted.groq_api_key:
         h_preds: list[tuple[str, float, float, set[str], float, float]] = []
@@ -140,11 +206,14 @@ async def run_eval(eval_file: Path, gguf_path: Path | None, base_hf_id: str | No
                     float(idx),
                 )
             )
-        h_m, _ = _score_predictions(f"Hosted ({hosted.gemini_model})", h_preds)
+        h_m, h_fail = _score_predictions(f"Hosted ({hosted.gemini_model})", h_preds)
         results_table.append(h_m)
+        all_failures[h_m.name] = h_fail[:3]
 
     if not results_table:
-        print("No GGUF file or hosted API keys supplied; pass --gguf or set GEMINI_API_KEY.")
+        print(
+            "No model supplied; pass --base-hf, --finetuned-hf, --gguf, or set GEMINI_API_KEY."
+        )
         return
 
     print(
@@ -158,6 +227,20 @@ async def run_eval(eval_file: Path, gguf_path: Path | None, base_hf_id: str | No
             f"{m.real_evidence_pct}% | {m.avg_latency_ms} | ${m.cost_per_score_usd} |"
         )
 
+    if output_path is not None:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(
+            json.dumps(
+                {
+                    "results": [asdict(m) for m in results_table],
+                    "sample_failures": all_failures,
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        print(f"Saved evaluation results to {output_path}")
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate Base vs Fine-Tuned vs Hosted scorer")
@@ -168,8 +251,18 @@ def main() -> None:
     )
     parser.add_argument("--gguf", type=Path, default=None)
     parser.add_argument("--base-hf", type=str, default=None)
+    parser.add_argument("--finetuned-hf", type=str, default=None)
+    parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
-    asyncio.run(run_eval(args.eval_file, args.gguf, args.base_hf))
+    asyncio.run(
+        run_eval(
+            args.eval_file,
+            args.gguf,
+            args.base_hf,
+            args.finetuned_hf,
+            args.output,
+        )
+    )
 
 
 if __name__ == "__main__":

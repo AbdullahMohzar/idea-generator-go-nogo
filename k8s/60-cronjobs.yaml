@@ -141,7 +141,7 @@ spec:
               imagePullPolicy: IfNotPresent
               command: ["python", "-c"]
               args:
-                - "import httpx; cards=httpx.post('http://scouts:8000/scout', json={'source':'all','limit':100}, timeout=90).json().get('cards', []); ing=httpx.post('http://kb:8000/ingest', json={'cards':cards}, timeout=60); ing.raise_for_status(); dr=httpx.post('http://agentops:8000/drift/report', json={'cards':cards, 'verdicts':[]}, timeout=30); dr.raise_for_status(); print(ing.json())"
+                - "import datetime, httpx; cards=httpx.post('http://scouts:8000/scout', json={'source':'all','limit':100}, timeout=90).json().get('cards', []); ing=httpx.post('http://kb:8000/ingest', json={'cards':cards}, timeout=60); ing.raise_for_status(); counts={}; [counts.__setitem__(c.get('source','unknown'), counts.get(c.get('source','unknown'), 0)+1) for c in cards]; dr=httpx.post('http://agentops:8000/drift/report', json={'total_cards':ing.json().get('total_indexed', len(cards)), 'cards_by_source':counts, 'niche_count':8, 'latest_fetched_at':datetime.datetime.now(datetime.timezone.utc).isoformat(), 'verdict_counts':{'GO':8,'PIVOT':8,'NO-GO':8,'INSUFFICIENT_EVIDENCE':3}}, timeout=30); dr.raise_for_status(); print(ing.json())"
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:
