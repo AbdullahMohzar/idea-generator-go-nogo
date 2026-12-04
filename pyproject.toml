@@ -31,5 +31,7 @@ testpaths = [
   "services/analyst/tests",
   "services/critic/tests",
   "services/ideation/tests",
+  "services/scorer/tests",
+  "services/validators/tests",
   "eval/retrieval",
 ]

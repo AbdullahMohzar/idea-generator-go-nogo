@@ -200,3 +200,35 @@ services:
         condition: service_healthy
     networks:
       - backend
+
+  scorer:
+    build:
+      context: .
+      dockerfile: services/scorer/Dockerfile
+    environment:
+      RUBRICS_DIR: /app/rubrics
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    ports:
+      - "8010:8000"
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready').read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  validators:
+    build:
+      context: .
+      dockerfile: services/validators/Dockerfile
+    environment:
+      SCORER_URL: http://scorer:8000
+    ports:
+      - "8009:8000"
+    depends_on:
+      scorer:
+        condition: service_healthy
+    networks:
+      - backend
