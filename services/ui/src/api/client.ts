@@ -26,7 +26,7 @@ declare global {
 
 export function getApiBaseUrl(): string {
   const runtimeUrl = window.__APP_CONFIG__?.API_BASE_URL;
-  let base = runtimeUrl || "http://localhost:8000";
+  let base = runtimeUrl || "/api";
   while (base.endsWith("/")) {
     base = base.slice(0, -1);
   }

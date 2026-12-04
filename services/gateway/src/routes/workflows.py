@@ -254,12 +254,24 @@ async def whatif_idea(
         payload.model_dump(mode="json", exclude_none=True),
     )
     if res.get("simulated_verdict"):
-        await idea_service.save_verdict_for_version(
+        changes: list[str] = []
+        if payload.override_dimension is not None and payload.override_score is not None:
+            changes.append(f"{payload.override_dimension.value}={payload.override_score}")
+        if payload.override_estimated_hours is not None:
+            changes.append(f"hours={payload.override_estimated_hours}")
+        if payload.clear_risk_blocker:
+            changes.append("cleared risk blocker")
+        if payload.clear_duplicate_product:
+            changes.append("cleared duplicate product")
+        change_desc = ", ".join(changes) if changes else "applied recommended what-if change"
+
+        envelope = await idea_service.add_version_and_save_verdict(
             user_id=user_id,
             idea_id=idea_id,
-            version_num=1,
+            text=f"What-if simulation ({change_desc})",
             verdict=VerdictResult.model_validate(res["simulated_verdict"]),
         )
+        res["simulated_verdict"] = envelope.verdict.model_dump(mode="json")
     return res
 
 

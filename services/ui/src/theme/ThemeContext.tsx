@@ -114,8 +114,8 @@ function readInitial3D(): boolean {
 }
 
 export function ThemeProvider({ children }: Readonly<{ children: ReactNode }>) {
-  const [themeId, setThemeIdState] = useState<ThemeId>(readInitialTheme);
-  const [enable3D, setEnable3DState] = useState<boolean>(readInitial3D);
+  const [themeId, setThemeId] = useState<ThemeId>(readInitialTheme);
+  const [enable3D, setEnable3D] = useState<boolean>(readInitial3D);
 
   useEffect(() => {
     document.documentElement.dataset.theme = themeId;
@@ -139,9 +139,9 @@ export function ThemeProvider({ children }: Readonly<{ children: ReactNode }>) {
     () => ({
       themeId,
       theme: THEMES[themeId],
-      setThemeId: setThemeIdState,
+      setThemeId,
       enable3D,
-      setEnable3D: setEnable3DState,
+      setEnable3D,
     }),
     [themeId, enable3D],
   );

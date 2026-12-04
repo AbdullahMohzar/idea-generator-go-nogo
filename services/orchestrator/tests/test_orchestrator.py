@@ -231,3 +231,16 @@ def test_discover_ranked_ideas_and_insufficient_evidence(tmp_path: Path) -> None
         assert val.status_code == 200
         assert val.json()["verdict"]["verdict"] == "INSUFFICIENT_EVIDENCE"
         assert empty_client.get("/metrics").status_code == 200
+
+
+def test_orchestrator_cache_key_includes_profile_and_rubric_version() -> None:
+    from services.orchestrator.src.workflows import OrchestratorEngine
+
+    engine = OrchestratorEngine(rubric_version="r1")
+    k1 = engine._cache_key("My Idea: Build a CI bot", profile_version=1)
+    k2 = engine._cache_key("My Idea: Build a CI bot", profile_version=2)
+    k3 = engine._cache_key("My Idea: Build a CI bot", profile_version=1, rubric_version="r2")
+    assert ":pv=1:rv=r1" in k1
+    assert k1 != k2
+    assert k1 != k3
+

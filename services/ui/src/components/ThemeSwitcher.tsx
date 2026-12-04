@@ -5,7 +5,11 @@ export function ThemeSwitcher() {
   const { themeId, setThemeId, enable3D, setEnable3D } = useTheme();
 
   return (
-    <div className="theme-bar" role="group" aria-label="Theme selector">
+    <fieldset
+      className="theme-bar"
+      aria-label="Theme selector"
+      style={{ border: 0, padding: 0, margin: 0 }}
+    >
       <div className="theme-pills">
         {THEME_LIST.map((item) => {
           const active = item.id === themeId;
@@ -41,6 +45,6 @@ export function ThemeSwitcher() {
         <Sparkles size={14} aria-hidden="true" />
         <span>{enable3D ? "3D On" : "3D Off"}</span>
       </button>
-    </div>
+    </fieldset>
   );
 }

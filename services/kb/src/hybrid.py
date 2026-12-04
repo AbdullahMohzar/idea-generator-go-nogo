@@ -16,10 +16,100 @@ from shared.schemas.scoring import EvidenceItem
 from .chunker import Chunk, canonicalize_url, chunk_card, normalized_name_key
 
 _TOKEN_RE = re.compile(r"[a-z0-9]{2,}")
+_QUERY_STOPWORDS = frozenset(
+    {
+        "the",
+        "and",
+        "for",
+        "with",
+        "that",
+        "this",
+        "from",
+        "are",
+        "was",
+        "were",
+        "have",
+        "has",
+        "had",
+        "not",
+        "but",
+        "into",
+        "their",
+        "there",
+        "your",
+        "our",
+        "can",
+        "will",
+        "use",
+        "using",
+        "used",
+        "app",
+        "tool",
+        "tools",
+        "system",
+        "idea",
+        "ideas",
+        "project",
+        "projects",
+        "platform",
+        "build",
+        "make",
+        "new",
+        "help",
+        "helps",
+        "users",
+        "user",
+        "about",
+        "more",
+        "very",
+        "just",
+        "like",
+        "what",
+        "when",
+        "where",
+        "how",
+        "who",
+        "all",
+        "any",
+        "some",
+        "out",
+        "over",
+        "only",
+        "also",
+        "other",
+        "than",
+        "then",
+        "them",
+        "they",
+        "you",
+        "its",
+        "it",
+        "is",
+        "in",
+        "on",
+        "of",
+        "to",
+        "by",
+        "as",
+        "at",
+        "an",
+        "or",
+        "be",
+        "we",
+        "my",
+        "no",
+    }
+)
 
 
 def tokenize(text: str) -> list[str]:
     return _TOKEN_RE.findall(text.lower())
+
+
+def extract_content_tokens(text: str) -> list[str]:
+    tokens = tokenize(text)
+    filtered = [tok for tok in tokens if tok not in _QUERY_STOPWORDS]
+    return filtered or tokens
 
 
 class HashedNGramEmbedder:
@@ -265,7 +355,10 @@ class HybridKnowledgeBase:
             return SearchResponse(query=request.query, items=[], total_candidates=0)
 
         query_vec = self._embedder.embed(request.query)
-        query_tokens = tokenize(request.query)
+        content_tokens = extract_content_tokens(request.query)
+        unique_content = set(content_tokens)
+        min_overlap = 2 if len(unique_content) >= 4 else 1
+        q_lower = request.query.lower().strip()
 
         vec_ranked = sorted(
             (
@@ -275,11 +368,12 @@ class HybridKnowledgeBase:
             key=lambda x: x[1],
             reverse=True,
         )[:60]
-        bm25_ranked = self._bm25.score_candidates(query_tokens, allowed_indices)[:60]
+        bm25_ranked = self._bm25.score_candidates(content_tokens, allowed_indices)[:60]
+        vec_score_map = dict(vec_ranked)
 
         scored_chunks: list[tuple[int, float]] = []
         if mode == "vector":
-            scored_chunks = vec_ranked
+            scored_chunks = [(idx, sc) for idx, sc in vec_ranked if sc >= 0.16]
         elif mode == "bm25":
             scored_chunks = bm25_ranked
         else:
@@ -289,18 +383,32 @@ class HybridKnowledgeBase:
             for rank, (idx, _) in enumerate(bm25_ranked, start=1):
                 rrf[idx] += 1.0 / (60.0 + rank)
 
+            relevant_indices: list[tuple[int, float]] = []
+            n_unique = max(1, len(unique_content))
+            for idx, base_rrf in rrf.items():
+                chunk = self._chunks[idx]
+                chunk_toks = set(tokenize(f"{chunk.name} {chunk.quote}"))
+                matched = len(unique_content & chunk_toks)
+                overlap_ratio = matched / n_unique
+                exact_name_hit = bool(q_lower and q_lower in chunk.name.lower())
+                if exact_name_hit or (
+                    matched >= min_overlap
+                    and (overlap_ratio >= 0.22 or vec_score_map.get(idx, 0.0) >= 0.35)
+                ):
+                    relevant_indices.append((idx, base_rrf))
+
             scored_chunks = sorted(
                 (
                     (
                         idx,
                         self._rerank_score(
                             query=request.query,
-                            query_tokens=query_tokens,
+                            query_tokens=content_tokens,
                             chunk=self._chunks[idx],
                             rrf_score=base_rrf,
                         ),
                     )
-                    for idx, base_rrf in rrf.items()
+                    for idx, base_rrf in relevant_indices
                 ),
                 key=lambda x: x[1],
                 reverse=True,

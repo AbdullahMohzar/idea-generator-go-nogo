@@ -125,6 +125,36 @@ class IdeaService:
         )
         return CachedVerdictEnvelope(cache_hit=False, cache_key=cache_key, verdict=verdict)
 
+    async def add_version_and_save_verdict(
+        self,
+        *,
+        user_id: str,
+        idea_id: str,
+        text: str,
+        verdict: VerdictResult,
+    ) -> CachedVerdictEnvelope:
+        idea = await self._idea_repo.get_idea_for_user(idea_id=idea_id, user_id=user_id)
+        if idea is None:
+            raise NotFoundError(f"Idea '{idea_id}' not found.")
+
+        new_ver = await self._idea_repo.add_idea_version(idea_id=idea_id, text=text)
+        updated_verdict = verdict.model_copy(update={"version": new_ver.version})
+        profile = await self._user_repo.get_profile(user_id)
+        profile_version = profile.profile_version if profile is not None else 1
+
+        await self._idea_repo.save_verdict(
+            version_id=new_ver.id,
+            profile_version=profile_version,
+            verdict=updated_verdict,
+        )
+        cache_key = make_verdict_cache_key(
+            idea_hash=new_ver.text_hash,
+            profile_version=profile_version,
+            rubric_version=updated_verdict.versions.rubrics,
+            engine_version=updated_verdict.versions.engine,
+        )
+        return CachedVerdictEnvelope(cache_hit=False, cache_key=cache_key, verdict=updated_verdict)
+
     async def get_cached_or_db_verdict(
         self,
         *,

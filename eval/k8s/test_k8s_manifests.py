@@ -87,14 +87,18 @@ def test_deployments_and_containers_hardened_and_pinned() -> None:
             )
             for container in pod_spec.get("containers", []):
                 image = container.get("image", "")
-                assert image and not image.endswith(":latest"), (
+                assert image, f"{path.name}/{container.get('name')} missing image"
+                assert not image.endswith(":latest"), (
                     f"{path.name}/{container.get('name')} uses unpinned/:latest image '{image}'"
                 )
                 c_sec = container.get("securityContext", {})
                 assert c_sec.get("allowPrivilegeEscalation") is False
                 res = container.get("resources", {})
-                assert res.get("requests") and res.get("limits"), (
-                    f"{path.name}/{container.get('name')} missing resources"
+                assert res.get("requests"), (
+                    f"{path.name}/{container.get('name')} missing resource requests"
+                )
+                assert res.get("limits"), (
+                    f"{path.name}/{container.get('name')} missing resource limits"
                 )
 
         if doc["kind"] == "Deployment":
