@@ -38,6 +38,7 @@ jobs:
           services/validators/src
           services/agentops/src
           services/orchestrator/src
+          jobs/evaluation
 
       - name: Unit, Integration & Behaviour Tests
         run: >
@@ -55,7 +56,11 @@ jobs:
           services/agentops
           services/orchestrator
           eval/behaviour
+          jobs/evaluation
           -v
+
+      - name: Kubernetes manifest validation
+        run: pytest eval/k8s -v
 
       - name: Retrieval quality gate (>=20 queries)
         run: pytest eval/retrieval -v -s
@@ -220,6 +225,17 @@ jobs:
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ui:${{ github.sha }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL
+
+      - name: Build evaluation container image
+        run: docker build -t evaluation:${{ github.sha }} -f jobs/evaluation/Dockerfile .
+      - name: Scan evaluation image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: evaluation:${{ github.sha }}
           format: table
           exit-code: "1"
           ignore-unfixed: true

@@ -1,0 +1,6 @@
+{
+  "min_agreement_rate": 0.80,
+  "max_false_go_on_nogo_rate": 0.05,
+  "require_behaviour_gates": true,
+  "min_labelled_ideas": 20
+}

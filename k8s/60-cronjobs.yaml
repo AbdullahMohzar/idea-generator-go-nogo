@@ -1,0 +1,155 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: scout-hn
+  namespace: idea-validator
+spec:
+  schedule: "0 */6 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: scout-cron
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: scout-hn
+              image: localhost:5001/scouts:v1
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-c"]
+              args:
+                - "import httpx; r=httpx.post('http://scouts:8000/scout', json={'source':'hn','limit':50}, timeout=60); r.raise_for_status(); print(r.json()['count'])"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: "25m"
+                  memory: "64Mi"
+                limits:
+                  cpu: "150m"
+                  memory: "160Mi"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: scout-github
+  namespace: idea-validator
+spec:
+  schedule: "15 */6 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: scout-cron
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: scout-github
+              image: localhost:5001/scouts:v1
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-c"]
+              args:
+                - "import httpx; r=httpx.post('http://scouts:8000/scout', json={'source':'github','limit':50}, timeout=60); r.raise_for_status(); print(r.json()['count'])"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: "25m"
+                  memory: "64Mi"
+                limits:
+                  cpu: "150m"
+                  memory: "160Mi"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: scout-yc
+  namespace: idea-validator
+spec:
+  schedule: "30 */6 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: scout-cron
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: scout-yc
+              image: localhost:5001/scouts:v1
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-c"]
+              args:
+                - "import httpx; r=httpx.post('http://scouts:8000/scout', json={'source':'yc','limit':50}, timeout=60); r.raise_for_status(); print(r.json()['count'])"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: "25m"
+                  memory: "64Mi"
+                limits:
+                  cpu: "150m"
+                  memory: "160Mi"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: kb-ingestion-freshness
+  namespace: idea-validator
+spec:
+  schedule: "0 1 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: ingestion-cron
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: ingestion-freshness
+              image: localhost:5001/scouts:v1
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-c"]
+              args:
+                - "import httpx; cards=httpx.post('http://scouts:8000/scout', json={'source':'all','limit':100}, timeout=90).json().get('cards', []); ing=httpx.post('http://kb:8000/ingest', json={'cards':cards}, timeout=60); ing.raise_for_status(); dr=httpx.post('http://agentops:8000/drift/report', json={'cards':cards, 'verdicts':[]}, timeout=30); dr.raise_for_status(); print(ing.json())"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "96Mi"
+                limits:
+                  cpu: "200m"
+                  memory: "256Mi"
