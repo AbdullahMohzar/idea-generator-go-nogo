@@ -109,3 +109,61 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  tool-layer:
+    build:
+      context: .
+      dockerfile: services/tool-layer/Dockerfile
+    environment:
+      ALLOWLIST_PATH: /app/config/allowlist.yaml
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    ports:
+      - "8005:8000"
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready').read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  scouts:
+    build:
+      context: .
+      dockerfile: services/scouts/Dockerfile
+    environment:
+      TOOL_LAYER_URL: http://tool-layer:8000
+    ports:
+      - "8004:8000"
+    depends_on:
+      tool-layer:
+        condition: service_healthy
+    networks:
+      - backend
+
+  kb:
+    build:
+      context: .
+      dockerfile: services/kb/Dockerfile
+    environment:
+      KB_SNAPSHOT_PATH: /app/data/snapshot_cards.jsonl.gz
+    ports:
+      - "8006:8000"
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready').read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  analyst:
+    build:
+      context: .
+      dockerfile: services/analyst/Dockerfile
+    environment:
+      KB_SNAPSHOT_PATH: /app/data/snapshot_cards.jsonl.gz
+    ports:
+      - "8007:8000"
+    networks:
+      - backend
