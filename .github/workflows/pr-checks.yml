@@ -34,6 +34,8 @@ jobs:
           services/analyst/src
           services/critic/src
           services/ideation/src
+          services/scorer/src
+          services/validators/src
 
       - name: Unit & API tests (All Services)
         run: >
@@ -46,6 +48,8 @@ jobs:
           services/analyst
           services/critic
           services/ideation
+          services/scorer
+          services/validators
           -v
 
       - name: Retrieval quality gate (>=20 queries)
@@ -139,6 +143,28 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ideation:${{ github.sha }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL
+
+      - name: Build scorer container image
+        run: docker build -t scorer:${{ github.sha }} -f services/scorer/Dockerfile .
+      - name: Scan scorer image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: scorer:${{ github.sha }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL
+
+      - name: Build validators container image
+        run: docker build -t validators:${{ github.sha }} -f services/validators/Dockerfile .
+      - name: Scan validators image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: validators:${{ github.sha }}
           format: table
           exit-code: "1"
           ignore-unfixed: true
