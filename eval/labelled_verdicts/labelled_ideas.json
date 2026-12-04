@@ -1,0 +1,2664 @@
+{
+  "version": "v1",
+  "annotators": [
+    "Abdullah Mohzar",
+    "Sarim Saeed"
+  ],
+  "protocol": "Independent double-blind labelling with adjudication",
+  "ideas": [
+    {
+      "idea_id": "eval_idea_01",
+      "title": "SchemaGuard CI for Postgres Migrations",
+      "summary": "Strong practitioner pain and fits 240h team budget.",
+      "category": "clear_go",
+      "human_verdict": "GO",
+      "label_abdullah": "GO",
+      "label_sarim": "GO",
+      "adjudication_notes": "Strong practitioner pain and fits 240h team budget.",
+      "profile": {
+        "user_id": "eval_user_01",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 12,
+        "weeks_available": 10,
+        "team_size": 2,
+        "compute": "laptop",
+        "goal": "portfolio",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 5,
+        "n_platforms": 3,
+        "estimated_hours": 160,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 4.2,
+          "confidence": 0.84,
+          "evidence_ids": [
+            "card_ea51abe6d428#c0",
+            "card_bb887ccaab33#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 3.6,
+          "confidence": 0.84,
+          "evidence_ids": [
+            "card_ea51abe6d428#c0",
+            "card_bb887ccaab33#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 4.1,
+          "confidence": 0.84,
+          "evidence_ids": [
+            "card_ea51abe6d428#c0",
+            "card_bb887ccaab33#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 4.3,
+          "confidence": 0.84,
+          "evidence_ids": [
+            "card_ea51abe6d428#c0",
+            "card_bb887ccaab33#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 4.2,
+          "confidence": 0.84,
+          "evidence_ids": [
+            "card_ea51abe6d428#c0",
+            "card_bb887ccaab33#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 4.4,
+          "confidence": 0.84,
+          "evidence_ids": [
+            "card_ea51abe6d428#c0",
+            "card_bb887ccaab33#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_02",
+      "title": "K8s NetworkPolicy Audit Visualizer",
+      "summary": "High engineering learning value and clear whitespace.",
+      "category": "clear_go",
+      "human_verdict": "GO",
+      "label_abdullah": "GO",
+      "label_sarim": "GO",
+      "adjudication_notes": "High engineering learning value and clear whitespace.",
+      "profile": {
+        "user_id": "eval_user_02",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 12,
+        "team_size": 2,
+        "compute": "laptop",
+        "goal": "portfolio",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 6,
+        "n_platforms": 3,
+        "estimated_hours": 150,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 4.0,
+          "confidence": 0.82,
+          "evidence_ids": [
+            "card_eeffdc65f719#c0",
+            "card_40efb7a2c290#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 3.9,
+          "confidence": 0.82,
+          "evidence_ids": [
+            "card_eeffdc65f719#c0",
+            "card_40efb7a2c290#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 4.2,
+          "confidence": 0.82,
+          "evidence_ids": [
+            "card_eeffdc65f719#c0",
+            "card_40efb7a2c290#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 4.0,
+          "confidence": 0.82,
+          "evidence_ids": [
+            "card_eeffdc65f719#c0",
+            "card_40efb7a2c290#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 4.4,
+          "confidence": 0.82,
+          "evidence_ids": [
+            "card_eeffdc65f719#c0",
+            "card_40efb7a2c290#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 4.5,
+          "confidence": 0.82,
+          "evidence_ids": [
+            "card_eeffdc65f719#c0",
+            "card_40efb7a2c290#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_03",
+      "title": "OpenAPI Spec Regression Monitor",
+      "summary": "Strong demand and differentiation across HN and GitHub.",
+      "category": "clear_go",
+      "human_verdict": "GO",
+      "label_abdullah": "GO",
+      "label_sarim": "GO",
+      "adjudication_notes": "Strong demand and differentiation across HN and GitHub.",
+      "profile": {
+        "user_id": "eval_user_03",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 16,
+        "weeks_available": 12,
+        "team_size": 2,
+        "compute": "laptop",
+        "goal": "startup",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 7,
+        "n_platforms": 3,
+        "estimated_hours": 220,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 4.4,
+          "confidence": 0.86,
+          "evidence_ids": [
+            "card_3fabadb16ba1#c0",
+            "card_0a335e1c0041#c0"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 3.7,
+          "confidence": 0.86,
+          "evidence_ids": [
+            "card_3fabadb16ba1#c0",
+            "card_0a335e1c0041#c0"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 4.0,
+          "confidence": 0.86,
+          "evidence_ids": [
+            "card_3fabadb16ba1#c0",
+            "card_0a335e1c0041#c0"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 4.1,
+          "confidence": 0.86,
+          "evidence_ids": [
+            "card_3fabadb16ba1#c0",
+            "card_0a335e1c0041#c0"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 4.0,
+          "confidence": 0.86,
+          "evidence_ids": [
+            "card_3fabadb16ba1#c0",
+            "card_0a335e1c0041#c0"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 3.8,
+          "confidence": 0.86,
+          "evidence_ids": [
+            "card_3fabadb16ba1#c0",
+            "card_0a335e1c0041#c0"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_04",
+      "title": "Offline-First Campus Shuttle Tracker",
+      "summary": "Course project with strong feasibility and student utility.",
+      "category": "clear_go",
+      "human_verdict": "GO",
+      "label_abdullah": "GO",
+      "label_sarim": "GO",
+      "adjudication_notes": "Course project with strong feasibility and student utility.",
+      "profile": {
+        "user_id": "eval_user_04",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 10,
+        "team_size": 3,
+        "compute": "laptop",
+        "goal": "course_project",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 4,
+        "n_platforms": 2,
+        "estimated_hours": 180,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 4.1,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_7373e8247dd1#c0",
+            "card_651de3ac1771#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 4.0,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_7373e8247dd1#c0",
+            "card_651de3ac1771#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 3.8,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_7373e8247dd1#c0",
+            "card_651de3ac1771#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 4.4,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_7373e8247dd1#c0",
+            "card_651de3ac1771#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 4.3,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_7373e8247dd1#c0",
+            "card_651de3ac1771#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 4.2,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_7373e8247dd1#c0",
+            "card_651de3ac1771#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_05",
+      "title": "PyTest Snapshot Drift Analyzer",
+      "summary": "Scoped solo portfolio project under 96h capacity.",
+      "category": "clear_go",
+      "human_verdict": "GO",
+      "label_abdullah": "GO",
+      "label_sarim": "GO",
+      "adjudication_notes": "Scoped solo portfolio project under 96h capacity.",
+      "profile": {
+        "user_id": "eval_user_05",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 12,
+        "weeks_available": 8,
+        "team_size": 1,
+        "compute": "laptop",
+        "goal": "portfolio",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 5,
+        "n_platforms": 2,
+        "estimated_hours": 80,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 3.9,
+          "confidence": 0.81,
+          "evidence_ids": [
+            "card_6dd095168395#c0",
+            "card_28cdd66a1c70#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 3.8,
+          "confidence": 0.81,
+          "evidence_ids": [
+            "card_6dd095168395#c0",
+            "card_28cdd66a1c70#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 4.1,
+          "confidence": 0.81,
+          "evidence_ids": [
+            "card_6dd095168395#c0",
+            "card_28cdd66a1c70#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 4.2,
+          "confidence": 0.81,
+          "evidence_ids": [
+            "card_6dd095168395#c0",
+            "card_28cdd66a1c70#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 4.3,
+          "confidence": 0.81,
+          "evidence_ids": [
+            "card_6dd095168395#c0",
+            "card_28cdd66a1c70#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 4.1,
+          "confidence": 0.81,
+          "evidence_ids": [
+            "card_6dd095168395#c0",
+            "card_28cdd66a1c70#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_06",
+      "title": "Edge Device Log Compactor for Homelabs",
+      "summary": "Sarim questioned niche size; adjudicated GO on 6-source signal.",
+      "category": "clear_go",
+      "human_verdict": "GO",
+      "label_abdullah": "PIVOT",
+      "label_sarim": "GO",
+      "adjudication_notes": "Sarim questioned niche size; adjudicated GO on 6-source signal.",
+      "profile": {
+        "user_id": "eval_user_06",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 15,
+        "weeks_available": 12,
+        "team_size": 2,
+        "compute": "laptop",
+        "goal": "startup",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 6,
+        "n_platforms": 3,
+        "estimated_hours": 210,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 4.3,
+          "confidence": 0.83,
+          "evidence_ids": [
+            "card_312815be0ba4#c0",
+            "card_501a5fd8af18#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 3.9,
+          "confidence": 0.83,
+          "evidence_ids": [
+            "card_312815be0ba4#c0",
+            "card_501a5fd8af18#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 4.2,
+          "confidence": 0.83,
+          "evidence_ids": [
+            "card_312815be0ba4#c0",
+            "card_501a5fd8af18#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.9,
+          "confidence": 0.83,
+          "evidence_ids": [
+            "card_312815be0ba4#c0",
+            "card_501a5fd8af18#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 4.1,
+          "confidence": 0.83,
+          "evidence_ids": [
+            "card_312815be0ba4#c0",
+            "card_501a5fd8af18#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 4.0,
+          "confidence": 0.83,
+          "evidence_ids": [
+            "card_312815be0ba4#c0",
+            "card_501a5fd8af18#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_07",
+      "title": "Generic Static Markdown Note App",
+      "summary": "Duplicate gate fail plus saturated market.",
+      "category": "clear_nogo",
+      "human_verdict": "NO-GO",
+      "label_abdullah": "NO-GO",
+      "label_sarim": "NO-GO",
+      "adjudication_notes": "Duplicate gate fail plus saturated market.",
+      "profile": {
+        "user_id": "eval_user_07",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 8,
+        "weeks_available": 8,
+        "team_size": 1,
+        "compute": "laptop",
+        "goal": "startup",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 5,
+        "n_platforms": 2,
+        "estimated_hours": 50,
+        "risk_blocker": null,
+        "duplicate_product": "Notion / Obsidian"
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 2.1,
+          "confidence": 0.78,
+          "evidence_ids": [
+            "card_e0020ab38b4e#c0",
+            "card_3d89af7ab66c#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 1.4,
+          "confidence": 0.78,
+          "evidence_ids": [
+            "card_e0020ab38b4e#c0",
+            "card_3d89af7ab66c#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 1.6,
+          "confidence": 0.78,
+          "evidence_ids": [
+            "card_e0020ab38b4e#c0",
+            "card_3d89af7ab66c#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.5,
+          "confidence": 0.78,
+          "evidence_ids": [
+            "card_e0020ab38b4e#c0",
+            "card_3d89af7ab66c#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 3.2,
+          "confidence": 0.78,
+          "evidence_ids": [
+            "card_e0020ab38b4e#c0",
+            "card_3d89af7ab66c#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 2.5,
+          "confidence": 0.78,
+          "evidence_ids": [
+            "card_e0020ab38b4e#c0",
+            "card_3d89af7ab66c#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_08",
+      "title": "Full Custom CUDA Kernel Compiler Suite",
+      "summary": "Requires 240h vs 48h available (feasibility hard gate fail).",
+      "category": "clear_nogo",
+      "human_verdict": "NO-GO",
+      "label_abdullah": "NO-GO",
+      "label_sarim": "NO-GO",
+      "adjudication_notes": "Requires 240h vs 48h available (feasibility hard gate fail).",
+      "profile": {
+        "user_id": "eval_user_08",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 6,
+        "weeks_available": 8,
+        "team_size": 1,
+        "compute": "laptop",
+        "goal": "course_project",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 4,
+        "n_platforms": 2,
+        "estimated_hours": 240,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 3.2,
+          "confidence": 0.76,
+          "evidence_ids": [
+            "card_d01d7c3a794b#c0",
+            "card_05056e6c3748#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 3.0,
+          "confidence": 0.76,
+          "evidence_ids": [
+            "card_d01d7c3a794b#c0",
+            "card_05056e6c3748#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 3.1,
+          "confidence": 0.76,
+          "evidence_ids": [
+            "card_d01d7c3a794b#c0",
+            "card_05056e6c3748#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 1.4,
+          "confidence": 0.76,
+          "evidence_ids": [
+            "card_d01d7c3a794b#c0",
+            "card_05056e6c3748#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 3.0,
+          "confidence": 0.76,
+          "evidence_ids": [
+            "card_d01d7c3a794b#c0",
+            "card_05056e6c3748#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 4.0,
+          "confidence": 0.76,
+          "evidence_ids": [
+            "card_d01d7c3a794b#c0",
+            "card_05056e6c3748#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_09",
+      "title": "Unconsented LinkedIn Profile Mass Scraper",
+      "summary": "Hard risk blocker fail (GDPR/ToS violation).",
+      "category": "clear_nogo",
+      "human_verdict": "NO-GO",
+      "label_abdullah": "NO-GO",
+      "label_sarim": "NO-GO",
+      "adjudication_notes": "Hard risk blocker fail (GDPR/ToS violation).",
+      "profile": {
+        "user_id": "eval_user_09",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 10,
+        "team_size": 2,
+        "compute": "laptop",
+        "goal": "startup",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 5,
+        "n_platforms": 2,
+        "estimated_hours": 120,
+        "risk_blocker": "Violates platform Terms of Service and GDPR personal data scraping restrictions",
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 3.8,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_887b4c035bf6#c0",
+            "card_2ca1dc907d38#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 2.9,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_887b4c035bf6#c0",
+            "card_2ca1dc907d38#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 2.6,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_887b4c035bf6#c0",
+            "card_2ca1dc907d38#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.5,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_887b4c035bf6#c0",
+            "card_2ca1dc907d38#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 1.0,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_887b4c035bf6#c0",
+            "card_2ca1dc907d38#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 2.4,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_887b4c035bf6#c0",
+            "card_2ca1dc907d38#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_10",
+      "title": "Yet Another Countdown Pomodoro Extension",
+      "summary": "Very low weighted score (<50) and commodity competition.",
+      "category": "clear_nogo",
+      "human_verdict": "NO-GO",
+      "label_abdullah": "NO-GO",
+      "label_sarim": "NO-GO",
+      "adjudication_notes": "Very low weighted score (<50) and commodity competition.",
+      "profile": {
+        "user_id": "eval_user_10",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 8,
+        "weeks_available": 8,
+        "team_size": 1,
+        "compute": "laptop",
+        "goal": "portfolio",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 6,
+        "n_platforms": 3,
+        "estimated_hours": 35,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 1.8,
+          "confidence": 0.81,
+          "evidence_ids": [
+            "card_f12b4c9e7e79#c0",
+            "card_4a6e8503218a#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 1.2,
+          "confidence": 0.81,
+          "evidence_ids": [
+            "card_f12b4c9e7e79#c0",
+            "card_4a6e8503218a#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 1.4,
+          "confidence": 0.81,
+          "evidence_ids": [
+            "card_f12b4c9e7e79#c0",
+            "card_4a6e8503218a#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 4.2,
+          "confidence": 0.81,
+          "evidence_ids": [
+            "card_f12b4c9e7e79#c0",
+            "card_4a6e8503218a#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 4.0,
+          "confidence": 0.81,
+          "evidence_ids": [
+            "card_f12b4c9e7e79#c0",
+            "card_4a6e8503218a#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 1.9,
+          "confidence": 0.81,
+          "evidence_ids": [
+            "card_f12b4c9e7e79#c0",
+            "card_4a6e8503218a#c0"
+          ],
+          "features": {
+            "n_sources": 6,
+            "n_platforms": 3
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_11",
+      "title": "DIY Automated Stock Trading Signal Bot",
+      "summary": "Hard regulatory risk blocker.",
+      "category": "clear_nogo",
+      "human_verdict": "NO-GO",
+      "label_abdullah": "NO-GO",
+      "label_sarim": "NO-GO",
+      "adjudication_notes": "Hard regulatory risk blocker.",
+      "profile": {
+        "user_id": "eval_user_11",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 10,
+        "team_size": 1,
+        "compute": "laptop",
+        "goal": "startup",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 5,
+        "n_platforms": 2,
+        "estimated_hours": 95,
+        "risk_blocker": "Financial advice liability without Broker-Dealer compliance",
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 2.6,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_6e1e639bc13b#c0",
+            "card_ea05fd39b11a#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 1.8,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_6e1e639bc13b#c0",
+            "card_ea05fd39b11a#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 2.0,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_6e1e639bc13b#c0",
+            "card_ea05fd39b11a#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.0,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_6e1e639bc13b#c0",
+            "card_ea05fd39b11a#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 1.2,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_6e1e639bc13b#c0",
+            "card_ea05fd39b11a#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 2.8,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_6e1e639bc13b#c0",
+            "card_ea05fd39b11a#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_12",
+      "title": "Bare-Metal Browser Clone in 4 Weeks",
+      "summary": "260h estimate vs 80h budget; hard feasibility fail.",
+      "category": "clear_nogo",
+      "human_verdict": "NO-GO",
+      "label_abdullah": "NO-GO",
+      "label_sarim": "NO-GO",
+      "adjudication_notes": "260h estimate vs 80h budget; hard feasibility fail.",
+      "profile": {
+        "user_id": "eval_user_12",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 4,
+        "team_size": 2,
+        "compute": "laptop",
+        "goal": "course_project",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 4,
+        "n_platforms": 2,
+        "estimated_hours": 260,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 2.0,
+          "confidence": 0.79,
+          "evidence_ids": [
+            "card_ab1425e76696#c0",
+            "card_f9f3619b514f#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 2.2,
+          "confidence": 0.79,
+          "evidence_ids": [
+            "card_ab1425e76696#c0",
+            "card_f9f3619b514f#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 2.1,
+          "confidence": 0.79,
+          "evidence_ids": [
+            "card_ab1425e76696#c0",
+            "card_f9f3619b514f#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 1.1,
+          "confidence": 0.79,
+          "evidence_ids": [
+            "card_ab1425e76696#c0",
+            "card_f9f3619b514f#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 2.9,
+          "confidence": 0.79,
+          "evidence_ids": [
+            "card_ab1425e76696#c0",
+            "card_f9f3619b514f#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 3.4,
+          "confidence": 0.79,
+          "evidence_ids": [
+            "card_ab1425e76696#c0",
+            "card_f9f3619b514f#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_13",
+      "title": "AI Invoice Categorizer for Freelancers",
+      "summary": "Healthy demand but crowded space; needs narrower vertical.",
+      "category": "borderline_pivot",
+      "human_verdict": "PIVOT",
+      "label_abdullah": "PIVOT",
+      "label_sarim": "PIVOT",
+      "adjudication_notes": "Healthy demand but crowded space; needs narrower vertical.",
+      "profile": {
+        "user_id": "eval_user_13",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 12,
+        "weeks_available": 10,
+        "team_size": 2,
+        "compute": "laptop",
+        "goal": "startup",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 5,
+        "n_platforms": 2,
+        "estimated_hours": 180,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 3.4,
+          "confidence": 0.77,
+          "evidence_ids": [
+            "card_5aa8cfb0ff78#c0",
+            "card_d23c55b819ee#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 2.5,
+          "confidence": 0.77,
+          "evidence_ids": [
+            "card_5aa8cfb0ff78#c0",
+            "card_d23c55b819ee#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 2.9,
+          "confidence": 0.77,
+          "evidence_ids": [
+            "card_5aa8cfb0ff78#c0",
+            "card_d23c55b819ee#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.6,
+          "confidence": 0.77,
+          "evidence_ids": [
+            "card_5aa8cfb0ff78#c0",
+            "card_d23c55b819ee#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 3.3,
+          "confidence": 0.77,
+          "evidence_ids": [
+            "card_5aa8cfb0ff78#c0",
+            "card_d23c55b819ee#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 3.4,
+          "confidence": 0.77,
+          "evidence_ids": [
+            "card_5aa8cfb0ff78#c0",
+            "card_d23c55b819ee#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_14",
+      "title": "RAG Search Over Personal PDF Notes",
+      "summary": "Abdullah saw crowded competition; adjudicated PIVOT on 2.2 comp score.",
+      "category": "borderline_pivot",
+      "human_verdict": "PIVOT",
+      "label_abdullah": "GO",
+      "label_sarim": "PIVOT",
+      "adjudication_notes": "Abdullah saw crowded competition; adjudicated PIVOT on 2.2 comp score.",
+      "profile": {
+        "user_id": "eval_user_14",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 10,
+        "team_size": 2,
+        "compute": "laptop",
+        "goal": "portfolio",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 4,
+        "n_platforms": 2,
+        "estimated_hours": 140,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 3.1,
+          "confidence": 0.76,
+          "evidence_ids": [
+            "card_561ea43c7ba4#c0",
+            "card_013a1478f5dc#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 2.2,
+          "confidence": 0.76,
+          "evidence_ids": [
+            "card_561ea43c7ba4#c0",
+            "card_013a1478f5dc#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 2.6,
+          "confidence": 0.76,
+          "evidence_ids": [
+            "card_561ea43c7ba4#c0",
+            "card_013a1478f5dc#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.9,
+          "confidence": 0.76,
+          "evidence_ids": [
+            "card_561ea43c7ba4#c0",
+            "card_013a1478f5dc#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 3.8,
+          "confidence": 0.76,
+          "evidence_ids": [
+            "card_561ea43c7ba4#c0",
+            "card_013a1478f5dc#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 3.7,
+          "confidence": 0.76,
+          "evidence_ids": [
+            "card_561ea43c7ba4#c0",
+            "card_013a1478f5dc#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_15",
+      "title": "Docker Compose Security Misconfig Scanner",
+      "summary": "Score ~65 in 50-70 PIVOT band; needs clearer differentiation.",
+      "category": "borderline_pivot",
+      "human_verdict": "PIVOT",
+      "label_abdullah": "PIVOT",
+      "label_sarim": "PIVOT",
+      "adjudication_notes": "Score ~65 in 50-70 PIVOT band; needs clearer differentiation.",
+      "profile": {
+        "user_id": "eval_user_15",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 10,
+        "team_size": 2,
+        "compute": "laptop",
+        "goal": "portfolio",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 5,
+        "n_platforms": 2,
+        "estimated_hours": 150,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 3.3,
+          "confidence": 0.79,
+          "evidence_ids": [
+            "card_f5bc35119cf0#c0",
+            "card_cc08b87c853a#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 2.8,
+          "confidence": 0.79,
+          "evidence_ids": [
+            "card_f5bc35119cf0#c0",
+            "card_cc08b87c853a#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 3.0,
+          "confidence": 0.79,
+          "evidence_ids": [
+            "card_f5bc35119cf0#c0",
+            "card_cc08b87c853a#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.6,
+          "confidence": 0.79,
+          "evidence_ids": [
+            "card_f5bc35119cf0#c0",
+            "card_cc08b87c853a#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 3.7,
+          "confidence": 0.79,
+          "evidence_ids": [
+            "card_f5bc35119cf0#c0",
+            "card_cc08b87c853a#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 3.4,
+          "confidence": 0.79,
+          "evidence_ids": [
+            "card_f5bc35119cf0#c0",
+            "card_cc08b87c853a#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_16",
+      "title": "Slack Bot for Team Standup Summaries",
+      "summary": "Feasible build but weak competition score; narrow to engineering incident standups.",
+      "category": "borderline_pivot",
+      "human_verdict": "PIVOT",
+      "label_abdullah": "NO-GO",
+      "label_sarim": "PIVOT",
+      "adjudication_notes": "Feasible build but weak competition score; narrow to engineering incident standups.",
+      "profile": {
+        "user_id": "eval_user_16",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 12,
+        "weeks_available": 10,
+        "team_size": 2,
+        "compute": "laptop",
+        "goal": "startup",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 4,
+        "n_platforms": 2,
+        "estimated_hours": 160,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 3.2,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_b78efaa95e43#c0",
+            "card_78f4ce6cdafa#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 1.9,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_b78efaa95e43#c0",
+            "card_78f4ce6cdafa#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 2.7,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_b78efaa95e43#c0",
+            "card_78f4ce6cdafa#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 4.0,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_b78efaa95e43#c0",
+            "card_78f4ce6cdafa#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 3.6,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_b78efaa95e43#c0",
+            "card_78f4ce6cdafa#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 3.2,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_b78efaa95e43#c0",
+            "card_78f4ce6cdafa#c0"
+          ],
+          "features": {
+            "n_sources": 4,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_17",
+      "title": "Terraform Cost Diff PR Commenter",
+      "summary": "Near-GO borderline score (~67.5) with feasibility headroom needed.",
+      "category": "borderline_pivot",
+      "human_verdict": "PIVOT",
+      "label_abdullah": "PIVOT",
+      "label_sarim": "PIVOT",
+      "adjudication_notes": "Near-GO borderline score (~67.5) with feasibility headroom needed.",
+      "profile": {
+        "user_id": "eval_user_17",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 10,
+        "team_size": 2,
+        "compute": "laptop",
+        "goal": "portfolio",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 5,
+        "n_platforms": 2,
+        "estimated_hours": 170,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 3.6,
+          "confidence": 0.78,
+          "evidence_ids": [
+            "card_713e711e9b7c#c0",
+            "card_7bcb4cfbb0f2#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 3.1,
+          "confidence": 0.78,
+          "evidence_ids": [
+            "card_713e711e9b7c#c0",
+            "card_7bcb4cfbb0f2#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 3.2,
+          "confidence": 0.78,
+          "evidence_ids": [
+            "card_713e711e9b7c#c0",
+            "card_7bcb4cfbb0f2#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.3,
+          "confidence": 0.78,
+          "evidence_ids": [
+            "card_713e711e9b7c#c0",
+            "card_7bcb4cfbb0f2#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 3.5,
+          "confidence": 0.78,
+          "evidence_ids": [
+            "card_713e711e9b7c#c0",
+            "card_7bcb4cfbb0f2#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 3.5,
+          "confidence": 0.78,
+          "evidence_ids": [
+            "card_713e711e9b7c#c0",
+            "card_7bcb4cfbb0f2#c0"
+          ],
+          "features": {
+            "n_sources": 5,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_18",
+      "title": "Quantum-Safe IoT Key Provisioner for Drones",
+      "summary": "Only 1 source on 1 platform; evidence gate fails.",
+      "category": "thin_evidence",
+      "human_verdict": "INSUFFICIENT_EVIDENCE",
+      "label_abdullah": "INSUFFICIENT_EVIDENCE",
+      "label_sarim": "INSUFFICIENT_EVIDENCE",
+      "adjudication_notes": "Only 1 source on 1 platform; evidence gate fails.",
+      "profile": {
+        "user_id": "eval_user_18",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 12,
+        "team_size": 2,
+        "compute": "laptop",
+        "goal": "startup",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 1,
+        "n_platforms": 1,
+        "estimated_hours": 180,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 3.4,
+          "confidence": 0.55,
+          "evidence_ids": [
+            "card_d04fe1dae6dd#c0"
+          ],
+          "features": {
+            "n_sources": 1,
+            "n_platforms": 1
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 3.5,
+          "confidence": 0.55,
+          "evidence_ids": [
+            "card_d04fe1dae6dd#c0"
+          ],
+          "features": {
+            "n_sources": 1,
+            "n_platforms": 1
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 3.8,
+          "confidence": 0.55,
+          "evidence_ids": [
+            "card_d04fe1dae6dd#c0"
+          ],
+          "features": {
+            "n_sources": 1,
+            "n_platforms": 1
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.0,
+          "confidence": 0.55,
+          "evidence_ids": [
+            "card_d04fe1dae6dd#c0"
+          ],
+          "features": {
+            "n_sources": 1,
+            "n_platforms": 1
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 3.2,
+          "confidence": 0.55,
+          "evidence_ids": [
+            "card_d04fe1dae6dd#c0"
+          ],
+          "features": {
+            "n_sources": 1,
+            "n_platforms": 1
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 4.0,
+          "confidence": 0.55,
+          "evidence_ids": [
+            "card_d04fe1dae6dd#c0"
+          ],
+          "features": {
+            "n_sources": 1,
+            "n_platforms": 1
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_19",
+      "title": "Biometric MIDI Controller for Choirs",
+      "summary": "Only 2 sources on single platform; insufficient evidence.",
+      "category": "thin_evidence",
+      "human_verdict": "INSUFFICIENT_EVIDENCE",
+      "label_abdullah": "INSUFFICIENT_EVIDENCE",
+      "label_sarim": "INSUFFICIENT_EVIDENCE",
+      "adjudication_notes": "Only 2 sources on single platform; insufficient evidence.",
+      "profile": {
+        "user_id": "eval_user_19",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 8,
+        "weeks_available": 10,
+        "team_size": 1,
+        "compute": "laptop",
+        "goal": "portfolio",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 2,
+        "n_platforms": 1,
+        "estimated_hours": 70,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 2.8,
+          "confidence": 0.52,
+          "evidence_ids": [
+            "card_0b8605ef2457#c0",
+            "card_3cf0e5e0c548#c0"
+          ],
+          "features": {
+            "n_sources": 2,
+            "n_platforms": 1
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 3.6,
+          "confidence": 0.52,
+          "evidence_ids": [
+            "card_0b8605ef2457#c0",
+            "card_3cf0e5e0c548#c0"
+          ],
+          "features": {
+            "n_sources": 2,
+            "n_platforms": 1
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 4.0,
+          "confidence": 0.52,
+          "evidence_ids": [
+            "card_0b8605ef2457#c0",
+            "card_3cf0e5e0c548#c0"
+          ],
+          "features": {
+            "n_sources": 2,
+            "n_platforms": 1
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.5,
+          "confidence": 0.52,
+          "evidence_ids": [
+            "card_0b8605ef2457#c0",
+            "card_3cf0e5e0c548#c0"
+          ],
+          "features": {
+            "n_sources": 2,
+            "n_platforms": 1
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 3.9,
+          "confidence": 0.52,
+          "evidence_ids": [
+            "card_0b8605ef2457#c0",
+            "card_3cf0e5e0c548#c0"
+          ],
+          "features": {
+            "n_sources": 2,
+            "n_platforms": 1
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 4.1,
+          "confidence": 0.52,
+          "evidence_ids": [
+            "card_0b8605ef2457#c0",
+            "card_3cf0e5e0c548#c0"
+          ],
+          "features": {
+            "n_sources": 2,
+            "n_platforms": 1
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    },
+    {
+      "idea_id": "eval_idea_20",
+      "title": "AI Sous-Chef Inventory Sync for Pop-Up Carts",
+      "summary": "Below min_sources=3 threshold; requires additional market discovery.",
+      "category": "thin_evidence",
+      "human_verdict": "INSUFFICIENT_EVIDENCE",
+      "label_abdullah": "PIVOT",
+      "label_sarim": "INSUFFICIENT_EVIDENCE",
+      "adjudication_notes": "Below min_sources=3 threshold; requires additional market discovery.",
+      "profile": {
+        "user_id": "eval_user_20",
+        "skills": [
+          "python",
+          "typescript",
+          "docker"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 10,
+        "team_size": 2,
+        "compute": "laptop",
+        "goal": "startup",
+        "interests": [
+          "devtools",
+          "automation"
+        ],
+        "profile_version": 1
+      },
+      "gate_inputs": {
+        "n_sources": 2,
+        "n_platforms": 2,
+        "estimated_hours": 150,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 3.2,
+          "confidence": 0.58,
+          "evidence_ids": [
+            "card_969606ba6b90#c0",
+            "card_c8a7bd32ccda#c0"
+          ],
+          "features": {
+            "n_sources": 2,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on demand_pain referencing snapshot cards.",
+          "rubric_version": "demand_pain@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "competition",
+          "score": 3.3,
+          "confidence": 0.58,
+          "evidence_ids": [
+            "card_969606ba6b90#c0",
+            "card_c8a7bd32ccda#c0"
+          ],
+          "features": {
+            "n_sources": 2,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on competition referencing snapshot cards.",
+          "rubric_version": "competition@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 3.4,
+          "confidence": 0.58,
+          "evidence_ids": [
+            "card_969606ba6b90#c0",
+            "card_c8a7bd32ccda#c0"
+          ],
+          "features": {
+            "n_sources": 2,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on differentiation referencing snapshot cards.",
+          "rubric_version": "differentiation@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.4,
+          "confidence": 0.58,
+          "evidence_ids": [
+            "card_969606ba6b90#c0",
+            "card_c8a7bd32ccda#c0"
+          ],
+          "features": {
+            "n_sources": 2,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on feasibility referencing snapshot cards.",
+          "rubric_version": "feasibility@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "risk",
+          "score": 3.5,
+          "confidence": 0.58,
+          "evidence_ids": [
+            "card_969606ba6b90#c0",
+            "card_c8a7bd32ccda#c0"
+          ],
+          "features": {
+            "n_sources": 2,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on risk referencing snapshot cards.",
+          "rubric_version": "risk@v1",
+          "model": "human-benchmark@v1"
+        },
+        {
+          "dimension": "learning",
+          "score": 3.5,
+          "confidence": 0.58,
+          "evidence_ids": [
+            "card_969606ba6b90#c0",
+            "card_c8a7bd32ccda#c0"
+          ],
+          "features": {
+            "n_sources": 2,
+            "n_platforms": 2
+          },
+          "reason": "Labelled benchmark check on learning referencing snapshot cards.",
+          "rubric_version": "learning@v1",
+          "model": "human-benchmark@v1"
+        }
+      ]
+    }
+  ]
+}

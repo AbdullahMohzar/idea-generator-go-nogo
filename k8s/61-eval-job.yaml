@@ -1,0 +1,55 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: evaluation-harness
+  namespace: idea-validator
+  labels:
+    app: evaluation-harness
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app: evaluation-harness
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: evaluation
+          image: localhost:5001/evaluation:v1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: VERDICT_CONFIG_PATH
+              value: /app/config/verdict.yaml
+            - name: EVAL_OUTPUT_PATH
+              value: /app/eval/results/latest_eval.json
+          volumeMounts:
+            - name: verdict-config
+              mountPath: /app/config/verdict.yaml
+              subPath: verdict.yaml
+              readOnly: true
+            - name: eval-results
+              mountPath: /app/eval/results
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "96Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+      volumes:
+        - name: verdict-config
+          configMap:
+            name: verdict-config
+        - name: eval-results
+          persistentVolumeClaim:
+            claimName: eval-results-pvc

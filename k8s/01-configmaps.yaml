@@ -1,0 +1,113 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: idea-validator
+data:
+  VERDICT_URL: "http://verdict:8000"
+  ORCHESTRATOR_URL: "http://orchestrator:8000"
+  AGENTOPS_URL: "http://agentops:8000"
+  KB_URL: "http://kb:8000"
+  ANALYST_URL: "http://analyst:8000"
+  IDEATION_URL: "http://ideation:8000"
+  VALIDATORS_URL: "http://validators:8000"
+  CRITIC_URL: "http://critic:8000"
+  SCOUTS_URL: "http://scouts:8000"
+  SCORER_URL: "http://scorer:8000"
+  TOOL_LAYER_URL: "http://tool-layer:8000"
+  REDIS_URL: "redis://redis:6379/0"
+  API_BASE_URL: "/api"
+  RUBRIC_VERSION: "r1"
+  ENGINE_VERSION: "m11@v1"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: verdict-config
+  namespace: idea-validator
+data:
+  verdict.yaml: |
+    weights_by_goal:
+      startup:
+        demand_pain: 25
+        competition: 20
+        differentiation: 20
+        feasibility: 15
+        risk: 15
+        learning: 5
+      portfolio:
+        demand_pain: 15
+        competition: 15
+        differentiation: 15
+        feasibility: 25
+        risk: 10
+        learning: 20
+      course_project:
+        demand_pain: 10
+        competition: 10
+        differentiation: 15
+        feasibility: 35
+        risk: 10
+        learning: 20
+
+    thresholds:
+      T_go: 70.0
+      T_no: 50.0
+      floor: 1.5
+      min_confidence: 0.5
+      min_sources: 3
+      min_platforms: 2
+      duplicate_diff_override: 3.0
+      sensitivity_weight_delta: 0.20
+      sensitivity_score_delta: 1.0
+      challenge_penalty: 0.5
+      challenge_max_penalty: 1.0
+      challenge_conf_penalty: 0.1
+
+    versions:
+      engine: m11@v1
+      rubrics: r1
+      profile_weights: w1
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: budgets-config
+  namespace: idea-validator
+data:
+  budgets.yaml: |
+    run_caps:
+      max_tokens: 40000
+      max_pages: 15
+      max_steps: 30
+      max_cost_usd: 0.15
+      approval_threshold_usd: 0.05
+      max_debate_rounds: 3
+      step_timeout_seconds: 25
+      max_retries: 2
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: allowlist-config
+  namespace: idea-validator
+data:
+  allowlist.yaml: |
+    user_agent: "IdeaValidatorBot/1.0 (+https://github.com/AbdullahMohzar/idea-generator-go-nogo)"
+    cache_ttl_seconds: 3600
+    domains:
+      hacker-news.firebaseio.com:
+        requests_per_second: 5.0
+        respect_robots_txt: true
+      hn.algolia.com:
+        requests_per_second: 2.0
+        respect_robots_txt: true
+      api.github.com:
+        requests_per_second: 2.0
+        respect_robots_txt: true
+      yc-oss.github.io:
+        requests_per_second: 2.0
+        respect_robots_txt: true
+      www.ycombinator.com:
+        requests_per_second: 1.0
+        respect_robots_txt: true
