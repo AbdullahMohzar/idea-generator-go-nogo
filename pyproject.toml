@@ -22,4 +22,12 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 pythonpath = ["."]
 asyncio_mode = "auto"
-testpaths = ["services/verdict/tests", "services/gateway/tests"]
+testpaths = [
+  "services/verdict/tests",
+  "services/gateway/tests",
+  "services/tool-layer/tests",
+  "services/scouts/tests",
+  "services/kb/tests",
+  "services/analyst/tests",
+  "eval/retrieval",
+]

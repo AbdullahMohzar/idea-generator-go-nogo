@@ -1,0 +1,79 @@
+queries:
+  - id: q01
+    query: "silent speech wearable headphones without calibration"
+    expected_card_ids: ["card_eeffdc65f719"]
+    sources: ["hackernews"]
+  - id: q02
+    query: "ShadowLab educational C2 framework from scratch"
+    expected_card_ids: ["card_3fabadb16ba1"]
+  - id: q03
+    query: "Wrap Mac screen recorder MCP editor"
+    expected_card_ids: ["card_0a335e1c0041"]
+  - id: q04
+    query: "fast Rust document converter replacing Pandoc without TeX"
+    expected_card_ids: ["card_6dd095168395"]
+  - id: q05
+    query: "MCP Console sandboxed polyglot REPL for agents"
+    expected_card_ids: ["card_312815be0ba4"]
+  - id: q06
+    query: "Offline calculators for electricians iOS web"
+    expected_card_ids: ["card_501a5fd8af18"]
+  - id: q07
+    query: "Tempora-1 open-weight 27B semantic video segmentation"
+    expected_card_ids: ["card_e0020ab38b4e"]
+  - id: q08
+    query: "kllm free Kaggle GPUs local server Claude Code"
+    expected_card_ids: ["card_b6bd2f17fc38"]
+  - id: q09
+    query: "Site-kit static-site launch tools local CLI"
+    expected_card_ids: ["card_881193179f05"]
+  - id: q10
+    query: "Simantic firmware simulation for AI agents"
+    expected_card_ids: ["card_538421c03786"]
+  - id: q11
+    query: "graphify codebase SQL schemas queryable knowledge graph"
+    expected_card_ids: ["card_513c5cceb659"]
+    sources: ["github"]
+  - id: q12
+    query: "archify interactive diagram architecture plan"
+    expected_card_ids: ["card_14e53e9773a4"]
+  - id: q13
+    query: "CLI proxy reducing LLM token costs on common developer commands"
+    expected_card_ids: ["card_18850f013647"]
+  - id: q14
+    query: "hoppscotch open-source API development ecosystem"
+    expected_card_ids: ["card_4ae58a79629e"]
+  - id: q15
+    query: "daytona secure elastic infrastructure running AI-generated code"
+    expected_card_ids: ["card_c81b0d1218a4"]
+  - id: q16
+    query: "opencodex universal provider proxy Claude Gemini"
+    expected_card_ids: ["card_72f5661a7c98"]
+  - id: q17
+    query: "drawio-skill Terraform Kubernetes SQL architecture diagram"
+    expected_card_ids: ["card_a9bcc8e6e0ec"]
+  - id: q18
+    query: "rancher complete container management platform"
+    expected_card_ids: ["card_c8e1d384bf50"]
+  - id: q19
+    query: "prompt to verifiable printed circuit board PCB layout"
+    expected_card_ids: ["card_d161ec2c8d60"]
+    sources: ["yc"]
+  - id: q20
+    query: "Infinilearn math RPG 3rd 9th graders"
+    expected_card_ids: ["card_6a0974cc808b"]
+  - id: q21
+    query: "Melso self-driving accounting tax payroll"
+    expected_card_ids: ["card_f1acef8b3931"]
+  - id: q22
+    query: "Clusy portable stateful compute AI training"
+    expected_card_ids: ["card_6fa402cc2795"]
+  - id: q23
+    query: "Rook Space fast laser downlink satellites"
+    expected_card_ids: ["card_08c40953e22b"]
+  - id: q24
+    query: "AI operating system workflow for radiology medical imaging networks"
+    expected_card_ids: ["card_276a82aace6f"]
+  - id: q25
+    query: "Alchemize AI native customs brokerages"
+    expected_card_ids: ["card_6387c23990ca"]
