@@ -45,6 +45,7 @@ class IdeaRepository:
             text_hash=compute_text_hash(text),
         )
         self._session.add(idea)
+        await self._session.flush()
         self._session.add(version)
         await self._session.commit()
         await self._session.refresh(idea)
@@ -128,6 +129,7 @@ class IdeaRepository:
             payload=verdict.model_dump(mode="json"),
         )
         self._session.add(verdict_row)
+        await self._session.flush()
         for dim_score in verdict.scores:
             self._session.add(
                 DimensionScoreModel(

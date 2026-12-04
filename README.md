@@ -85,3 +85,8 @@ docker compose -f docker-compose.jenkins.yml up --build -d
 - [Kubernetes Measurements & Verification](docs/k8s_measurements.md)
 - [AI-Usage Log](docs/ai_usage_log.md)
 - [Team Contribution Table](docs/contribution_table.md)
+
+## Submission & Verification Notes
+- **Live Cluster Entry Point:** `http://localhost/` (UI via NGINX) and `http://localhost/api` (Gateway) on `kind` + Calico `v3.29.1`.
+- **Jenkins Controller:** `http://localhost:8081` (Sarim's branch update: connected to external `kind` Docker network using internal kubeconfig `D:\dev-cache\kind-internal.kubeconfig`).
+- **Final Report & Checklist:** [CS4032_Project_Report.pdf](docs/CS4032_Project_Report.pdf) and [screenshot_checklist.md](docs/screenshot_checklist.md).
