@@ -38,7 +38,7 @@ jobs:
         run: docker build -t verdict:${{ github.sha }} -f services/verdict/Dockerfile .
 
       - name: Scan verdict image for CRITICAL vulnerabilities
-        uses: aquasecurity/trivy-action@0.24.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: verdict:${{ github.sha }}
           format: table
