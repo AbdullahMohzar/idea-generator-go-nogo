@@ -1,0 +1,51 @@
+dimension: competition
+version: 1
+scale: "0-5"
+anchors:
+  5: "No direct competitors targeting this user segment; at most tangential legacy workarounds."
+  4: "One or two small/early competitors with clear gaps and low traction."
+  3: "Several direct competitors exist, but the market is fragmented with no dominant winner."
+  2: "Crowded space with multiple well-funded startups or popular open-source tools."
+  1: "Dominated by heavily funded incumbents or free platform-native features."
+  0: "Completely saturated commodity market with entrenched free defaults."
+features:
+  - direct_competitor_count
+  - max_funding_usd
+  - avg_github_stars
+  - niche_saturation_score
+output_schema:
+  - score
+  - confidence
+  - evidence_ids
+  - reason
+examples:
+  - level: 5
+    input: "IDEA: Offline Urdu medical intake summarizer for clinics. EVIDENCE: [card_k1#c0] No direct Urdu clinic tools found; [card_k2#c0] generic English EHR notes."
+    expected_score: 5.0
+    expected_evidence_ids: ["card_k1#c0", "card_k2#c0"]
+    rationale: "No direct competitors for the specific segment."
+  - level: 4
+    input: "IDEA: Kubernetes NetworkPolicy visualizer for students. EVIDENCE: [card_k3#c0] One archived 2022 GitHub CLI tool with 40 stars."
+    expected_score: 4.0
+    expected_evidence_ids: ["card_k3#c0"]
+    rationale: "Only a single small archived project exists."
+  - level: 3
+    input: "IDEA: Freelance invoice reminder bot. EVIDENCE: [card_k4#c0] Three niche SaaS tools in YC/HN with different pricing."
+    expected_score: 3.0
+    expected_evidence_ids: ["card_k4#c0"]
+    rationale: "Moderate fragmented competition with room for a focused entry."
+  - level: 2
+    input: "IDEA: AI meeting notes summarizer. EVIDENCE: [card_k5#c0] 12+ YC and HN tools plus Otter/Fireflies."
+    expected_score: 2.0
+    expected_evidence_ids: ["card_k5#c0"]
+    rationale: "Crowded market with funded competitors."
+  - level: 1
+    input: "IDEA: Generic link shortener. EVIDENCE: [card_k6#c0] Bitly, Dub.co (funded), and dozens of free OSS clones."
+    expected_score: 1.0
+    expected_evidence_ids: ["card_k6#c0"]
+    rationale: "Incumbents and free alternatives dominate."
+  - level: 0
+    input: "IDEA: Basic TODO list web app. EVIDENCE: [card_k7#c0] Built into every OS plus thousands of mature free apps."
+    expected_score: 0.0
+    expected_evidence_ids: ["card_k7#c0"]
+    rationale: "Saturated commodity."

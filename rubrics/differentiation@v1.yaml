@@ -1,0 +1,50 @@
+dimension: differentiation
+version: 1
+scale: "0-5"
+anchors:
+  5: "Directly addresses a documented gap that existing products omit, with a clear technical or workflow moat."
+  4: "Strong unique angle backed by user complaints against incumbents."
+  3: "Meaningful differentiation on target user, deployment mode, or workflow despite feature overlap."
+  2: "Incremental UI or minor convenience improvement over existing tools."
+  1: "Nearly identical to an existing product with trivial cosmetic differences."
+  0: "Exact clone of an existing product for the same user with zero stated gap."
+features:
+  - max_clone_similarity
+  - gap_evidence_count
+  - unique_workflow_delta
+output_schema:
+  - score
+  - confidence
+  - evidence_ids
+  - reason
+examples:
+  - level: 5
+    input: "IDEA: Air-gapped local Kubernetes policy verifier with eBPF trace diffs. EVIDENCE: [card_d1#c0] Existing SaaS tools require cloud telemetry."
+    expected_score: 5.0
+    expected_evidence_ids: ["card_d1#c0"]
+    rationale: "Solves a clear privacy/air-gapped gap."
+  - level: 4
+    input: "IDEA: Deterministic CI gate for RAG citations. EVIDENCE: [card_d2#c0] Existing eval suites rely on slow LLM judges."
+    expected_score: 4.0
+    expected_evidence_ids: ["card_d2#c0"]
+    rationale: "Clear architectural differentiation backed by complaints."
+  - level: 3
+    input: "IDEA: Student-focused lab scheduler integrating university LMS. EVIDENCE: [card_d3#c0] Generic team schedulers lack semester rules."
+    expected_score: 3.0
+    expected_evidence_ids: ["card_d3#c0"]
+    rationale: "Meaningful vertical focus; clears duplicate override threshold."
+  - level: 2
+    input: "IDEA: Notion-like notes app with slightly faster search. EVIDENCE: [card_d4#c0] Incremental speed claim only."
+    expected_score: 2.0
+    expected_evidence_ids: ["card_d4#c0"]
+    rationale: "Minor incremental tweak."
+  - level: 1
+    input: "IDEA: Another URL bookmarking extension with dark theme. EVIDENCE: [card_d5#c0] Matches Raindrop/Pocket core features."
+    expected_score: 1.0
+    expected_evidence_ids: ["card_d5#c0"]
+    rationale: "Trivial difference."
+  - level: 0
+    input: "IDEA: Exact clone of Excalidraw for developers. EVIDENCE: [card_d6#c0] Identical feature set and audience."
+    expected_score: 0.0
+    expected_evidence_ids: ["card_d6#c0"]
+    rationale: "Pure duplicate."

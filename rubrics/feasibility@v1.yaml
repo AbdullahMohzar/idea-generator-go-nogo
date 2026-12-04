@@ -1,0 +1,52 @@
+dimension: feasibility
+version: 1
+scale: "0-5"
+anchors:
+  5: "Fits comfortably within 60% of the student's available hours, matches core skills, and runs on their compute tier."
+  4: "Fits within 85% of available hours with minor new library learning and matching compute."
+  3: "Fits available hours tightly (85-100%) or requires learning 1 moderate new component."
+  2: "Slightly exceeds available hours (100-130%) or needs compute/skills beyond current profile."
+  1: "Requires >130% of available hours or heavy proprietary hardware/datasets."
+  0: "Impossible within the student's time, team size, skills, or compute constraints."
+features:
+  - estimated_hours
+  - student_total_hours
+  - hours_utilization_ratio
+  - skill_overlap_ratio
+  - compute_compatible
+output_schema:
+  - score
+  - confidence
+  - evidence_ids
+  - reason
+examples:
+  - level: 5
+    input: "IDEA: FastAPI CLI log analyzer (80 hrs). PROFILE: 240 total hrs, Python/Docker, laptop. EVIDENCE: [card_f1#c0] Similar CLI tools built in 60-90 hrs."
+    expected_score: 5.0
+    expected_evidence_ids: ["card_f1#c0"]
+    rationale: "33% hour utilization and exact skill/compute match."
+  - level: 4
+    input: "IDEA: Multi-agent triage web app (180 hrs). PROFILE: 240 total hrs, Python/React, laptop+free_gpu. EVIDENCE: [card_f2#c0] Reference architecture ~170 hrs."
+    expected_score: 4.0
+    expected_evidence_ids: ["card_f2#c0"]
+    rationale: "75% hour utilization with healthy margin."
+  - level: 3
+    input: "IDEA: Kubernetes GitOps dashboard (230 hrs). PROFILE: 240 total hrs, Python/React, new to K8s. EVIDENCE: [card_f3#c0] Typical scope ~220 hrs."
+    expected_score: 3.0
+    expected_evidence_ids: ["card_f3#c0"]
+    rationale: "Tight schedule with a manageable learning curve."
+  - level: 2
+    input: "IDEA: Custom WebRTC video editor (280 hrs). PROFILE: 240 total hrs, Python only. EVIDENCE: [card_f4#c0] Requires C++/WASM media pipeline."
+    expected_score: 2.0
+    expected_evidence_ids: ["card_f4#c0"]
+    rationale: "Exceeds hours and misses key skills."
+  - level: 1
+    input: "IDEA: Distributed SQL engine from scratch (600 hrs). PROFILE: 120 total hrs, solo. EVIDENCE: [card_f5#c0] Multi-quarter systems effort."
+    expected_score: 1.0
+    expected_evidence_ids: ["card_f5#c0"]
+    rationale: "Far beyond available student hours."
+  - level: 0
+    input: "IDEA: Train a 70B foundation model from scratch. PROFILE: 20 total hrs, laptop only. EVIDENCE: [card_f6#c0] Needs multi-node H100 cluster."
+    expected_score: 0.0
+    expected_evidence_ids: ["card_f6#c0"]
+    rationale: "Completely infeasible for student compute and time."
