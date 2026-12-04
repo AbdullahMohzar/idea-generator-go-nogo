@@ -1,0 +1,117 @@
+from __future__ import annotations
+
+import contextlib
+import os
+from typing import Any
+
+import httpx
+
+from shared.schemas.trace import TraceRecord
+
+
+class DownstreamClients:
+    """HTTP clients for M6-M13 microservices; supports ASGITransport injection in tests."""
+
+    def __init__(
+        self,
+        *,
+        kb_client: httpx.AsyncClient | None = None,
+        analyst_client: httpx.AsyncClient | None = None,
+        ideation_client: httpx.AsyncClient | None = None,
+        validators_client: httpx.AsyncClient | None = None,
+        verdict_client: httpx.AsyncClient | None = None,
+        critic_client: httpx.AsyncClient | None = None,
+        agentops_client: httpx.AsyncClient | None = None,
+        scouts_client: httpx.AsyncClient | None = None,
+    ) -> None:
+        self._urls = {
+            "kb": os.getenv("KB_URL", "http://kb:8000").rstrip("/"),
+            "analyst": os.getenv("ANALYST_URL", "http://analyst:8000").rstrip("/"),
+            "ideation": os.getenv("IDEATION_URL", "http://ideation:8000").rstrip("/"),
+            "validators": os.getenv("VALIDATORS_URL", "http://validators:8000").rstrip("/"),
+            "verdict": os.getenv("VERDICT_URL", "http://verdict:8000").rstrip("/"),
+            "critic": os.getenv("CRITIC_URL", "http://critic:8000").rstrip("/"),
+            "agentops": os.getenv("AGENTOPS_URL", "http://agentops:8000").rstrip("/"),
+            "scouts": os.getenv("SCOUTS_URL", "http://scouts:8000").rstrip("/"),
+        }
+        self._injected: dict[str, httpx.AsyncClient | None] = {
+            "kb": kb_client,
+            "analyst": analyst_client,
+            "ideation": ideation_client,
+            "validators": validators_client,
+            "verdict": verdict_client,
+            "critic": critic_client,
+            "agentops": agentops_client,
+            "scouts": scouts_client,
+        }
+
+    async def _post(
+        self,
+        service: str,
+        path: str,
+        payload: dict[str, Any],
+        *,
+        timeout: float = 25.0,
+    ) -> dict[str, Any]:
+        injected = self._injected.get(service)
+        if injected is not None:
+            resp = await injected.post(path, json=payload)
+            resp.raise_for_status()
+            data = resp.json()
+            return data if isinstance(data, dict) else {"data": data}
+
+        url = f"{self._urls[service]}{path}"
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            resp = await client.post(url, json=payload)
+            resp.raise_for_status()
+            data = resp.json()
+            return data if isinstance(data, dict) else {"data": data}
+
+    async def _get(self, service: str, path: str, *, timeout: float = 15.0) -> dict[str, Any]:
+        injected = self._injected.get(service)
+        if injected is not None:
+            resp = await injected.get(path)
+            resp.raise_for_status()
+            data = resp.json()
+            return data if isinstance(data, dict) else {"data": data}
+
+        url = f"{self._urls[service]}{path}"
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            resp = await client.get(url)
+            resp.raise_for_status()
+            data = resp.json()
+            return data if isinstance(data, dict) else {"data": data}
+
+    async def guard_input(self, text: str) -> dict[str, Any]:
+        return await self._post("critic", "/guard/input", {"text": text})
+
+    async def guard_budget(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return await self._post("critic", "/guard/budget", payload)
+
+    async def search_kb(self, query: str, *, top_k: int = 8) -> dict[str, Any]:
+        return await self._post("kb", "/search", {"query": query, "top_k": top_k})
+
+    async def get_niches(self) -> dict[str, Any]:
+        return await self._get("analyst", "/niches")
+
+    async def run_debate(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return await self._post("ideation", "/discover/debate", payload, timeout=35.0)
+
+    async def run_challenge(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return await self._post("ideation", "/challenge", payload)
+
+    async def validate_score(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return await self._post("validators", "/validate/score", payload, timeout=35.0)
+
+    async def compute_verdict(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return await self._post("verdict", "/verdict", payload)
+
+    async def simulate_whatif(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return await self._post("verdict", "/whatif", payload)
+
+    async def scout_on_demand(self, *, source: str = "hn", limit: int = 10) -> dict[str, Any]:
+        return await self._post("scouts", "/scout", {"source": source, "limit": limit})
+
+    async def record_trace(self, trace: TraceRecord) -> None:
+        with contextlib.suppress(Exception):
+            await self._post("agentops", "/trace", trace.model_dump(mode="json"), timeout=5.0)
