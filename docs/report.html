@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>CS4032 Semester Project Report — Idea Generator with Go / No-Go</title>
+<style>
+  @page { size: A4; margin: 11mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #111827; font-size: 9.2pt; line-height: 1.36; margin: 0; }
+  h1 { font-size: 15.5pt; margin: 0 0 3px; color: #0f172a; }
+  h2 { font-size: 11.2pt; margin: 10px 0 4px; padding-bottom: 2px; border-bottom: 1.5px solid #1e3a8a; color: #1e3a8a; page-break-after: avoid; }
+  h3 { font-size: 9.8pt; margin: 7px 0 2px; color: #0f172a; page-break-after: avoid; }
+  p, ul { margin: 3px 0 5px; }
+  ul { padding-left: 16px; }
+  table { width: 100%; border-collapse: collapse; margin: 4px 0 7px; font-size: 8.3pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #cbd5e1; padding: 3px 5px; text-align: left; vertical-align: top; }
+  th { background: #eff6ff; font-weight: 600; color: #0f172a; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .header-box { border: 1px solid #cbd5e1; background: #f8fafc; padding: 8px 10px; border-radius: 4px; margin-bottom: 8px; }
+  .meta { font-size: 8.5pt; color: #334155; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .card { border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px 8px; background: #ffffff; }
+  pre, code { font-family: Consolas, monospace; font-size: 8pt; background: #f1f5f9; border-radius: 3px; }
+  pre { padding: 5px 7px; margin: 4px 0; white-space: pre-wrap; border: 1px solid #e2e8f0; }
+  code { padding: 0 3px; }
+  .diagram-wrap { text-align: center; margin: 4px 0 6px; page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<div class="header-box">
+  <h1>CS4032 Software Construction &amp; Development — Idea Generator with Go / No-Go</h1>
+  <div class="meta">
+    <strong>Team:</strong> Abdullah Mohzar (24i-3124) &amp; Sarim Saeed (24i-3069) &nbsp;|&nbsp;
+    <strong>Repository:</strong> <code>github.com/AbdullahMohzar/idea-generator-go-nogo</code> &nbsp;|&nbsp;
+    <strong>Target:</strong> Kubernetes (<code>kind</code> + Calico CNI)
+  </div>
+</div>
+
+<h2>1. Summary &amp; Architectural Changes</h2>
+<p>
+We designed, built, tested, and deployed end to end an interactive multi-agent software &amp; startup project selector that satisfies all <strong>14 modules (M1–M14)</strong> and all <strong>10 user flows (U1–U10)</strong>. Students maintain a skill/time/compute/goal profile and either <strong>Discover</strong> gap-backed ideas or <strong>Validate</strong> an existing idea to receive an explainable, deterministic <strong>GO / PIVOT / NO-GO / INSUFFICIENT_EVIDENCE</strong> verdict backed by cited evidence IDs, sensitivity stability checks, challenger verification, and incremental <em>What-If v2</em> simulations.
+</p>
+<ul>
+  <li><strong>Changes from Reference Architecture:</strong> (1) Implemented hosted Gemini API primary + Groq fallback across <code>M8</code> and <code>M10</code> alongside local QLoRA GGUF serving so CI and offline tests never require paid local GPUs; (2) separated <code>M1 Web UI</code> (unprivileged Nginx container with runtime <code>/config.js</code>) and <code>M1 API Gateway</code> (FastAPI + Alembic + Redis) into two dedicated containers rather than one monolith, enforcing network isolation so only <code>gateway</code> sits on both <code>frontend</code>/UI egress and backend services; (3) persisted live knowledge base cards in a compact gzip snapshot (<code>data/snapshot_cards.jsonl.gz</code>, 1,782 cards) loaded by <code>M6</code>/<code>M7</code> on startup alongside Qdrant/Postgres metadata.</li>
+</ul>
+
+<h2>2. Modules &amp; High-Level Architecture</h2>
+<div class="diagram-wrap">
+<svg width="100%" viewBox="0 0 760 215" xmlns="http://www.w3.org/2000/svg" style="max-width:740px;border:1px solid #cbd5e1;border-radius:4px;background:#f8fafc;">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/></marker></defs>
+  <rect x="12" y="14" width="105" height="36" rx="4" fill="#dbeafe" stroke="#1d4ed8"/><text x="64" y="30" text-anchor="middle" font-size="9" font-weight="bold">M1 Web UI</text><text x="64" y="42" text-anchor="middle" font-size="7.5">Nginx non-root + /config.js</text>
+  <rect x="145" y="14" width="120" height="36" rx="4" fill="#dbeafe" stroke="#1d4ed8"/><text x="205" y="30" text-anchor="middle" font-size="9" font-weight="bold">M1/M2 API Gateway</text><text x="205" y="42" text-anchor="middle" font-size="7.5">FastAPI, Auth, Rate Limit, HPA</text>
+  <rect x="295" y="14" width="125" height="36" rx="4" fill="#e0e7ff" stroke="#4338ca"/><text x="357" y="30" text-anchor="middle" font-size="9" font-weight="bold">M3 Orchestrator</text><text x="357" y="42" text-anchor="middle" font-size="7.5">Discover/Validate FSM + SSE</text>
+  <rect x="450" y="14" width="130" height="36" rx="4" fill="#dcfce7" stroke="#15803d"/><text x="515" y="30" text-anchor="middle" font-size="9" font-weight="bold">M11 Verdict Engine</text><text x="515" y="42" text-anchor="middle" font-size="7.5">Deterministic Gates &amp; What-If</text>
+  <rect x="610" y="14" width="138" height="36" rx="4" fill="#fef3c7" stroke="#b45309"/><text x="679" y="30" text-anchor="middle" font-size="9" font-weight="bold">M12 Critic &amp; Guardrails</text><text x="679" y="42" text-anchor="middle" font-size="7.5">Input Rail, Claims, Budgets</text>
+
+  <rect x="145" y="72" width="120" height="36" rx="4" fill="#f1f5f9" stroke="#475569"/><text x="205" y="88" text-anchor="middle" font-size="9" font-weight="bold">Postgres + Redis</text><text x="205" y="100" text-anchor="middle" font-size="7.5">14 Tables (Alembic) + X-Cache</text>
+  <rect x="295" y="72" width="125" height="36" rx="4" fill="#fae8ff" stroke="#86198f"/><text x="357" y="88" text-anchor="middle" font-size="9" font-weight="bold">M8 Ideation Debate</text><text x="357" y="100" text-anchor="middle" font-size="7.5">Ideator + Gap + Skeptic (&lt;=3)</text>
+  <rect x="450" y="72" width="130" height="36" rx="4" fill="#fae8ff" stroke="#86198f"/><text x="515" y="88" text-anchor="middle" font-size="9" font-weight="bold">M9 4x Validators</text><text x="515" y="100" text-anchor="middle" font-size="7.5">Parallel Demand/Comp/Feas/Risk</text>
+  <rect x="610" y="72" width="138" height="36" rx="4" fill="#fae8ff" stroke="#86198f"/><text x="679" y="88" text-anchor="middle" font-size="9" font-weight="bold">M10 Scoring Model</text><text x="679" y="100" text-anchor="middle" font-size="7.5">QLoRA 1.5B + Retry/Fallback</text>
+
+  <rect x="12" y="130" width="135" height="36" rx="4" fill="#fee2e2" stroke="#b91c1c"/><text x="79" y="146" text-anchor="middle" font-size="9" font-weight="bold">M5 Tool Layer (Internet)</text><text x="79" y="158" text-anchor="middle" font-size="7.5">Allow-list, robots.txt, Sanitizer</text>
+  <rect x="175" y="130" width="125" height="36" rx="4" fill="#e0f2fe" stroke="#0369a1"/><text x="237" y="146" text-anchor="middle" font-size="9" font-weight="bold">M4 Scouts + CronJobs</text><text x="237" y="158" text-anchor="middle" font-size="7.5">HN, GitHub, YC Directory</text>
+  <rect x="328" y="130" width="150" height="36" rx="4" fill="#e0f2fe" stroke="#0369a1"/><text x="403" y="146" text-anchor="middle" font-size="9" font-weight="bold">M6 Hybrid KB + Qdrant</text><text x="403" y="158" text-anchor="middle" font-size="7.5">1,782 Cards, Dense+BM25+Rerank</text>
+  <rect x="506" y="130" width="115" height="36" rx="4" fill="#e0f2fe" stroke="#0369a1"/><text x="563" y="146" text-anchor="middle" font-size="9" font-weight="bold">M7 Niche Analyst</text><text x="563" y="158" text-anchor="middle" font-size="7.5">Slopes, Clusters, Gaps</text>
+  <rect x="640" y="130" width="108" height="36" rx="4" fill="#dcfce7" stroke="#15803d"/><text x="694" y="146" text-anchor="middle" font-size="9" font-weight="bold">M13 AgenticOps</text><text x="694" y="158" text-anchor="middle" font-size="7.5">Traces, Replay, Drift, Eval</text>
+
+  <rect x="12" y="178" width="736" height="26" rx="4" fill="#e2e8f0" stroke="#475569"/><text x="380" y="194" text-anchor="middle" font-size="8.5" font-weight="bold">M14 Platform: Protected GitHub PRs | GitHub Actions (14 Trivy Scans) | Jenkins Delivery + Nightly Eval | kind + Calico NetworkPolicy</text>
+
+  <line x1="117" y1="32" x2="145" y2="32" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="265" y1="32" x2="295" y2="32" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="420" y1="32" x2="450" y2="32" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="580" y1="32" x2="610" y2="32" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="205" y1="50" x2="205" y2="72" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="357" y1="50" x2="357" y2="72" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="515" y1="50" x2="515" y2="72" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="580" y1="90" x2="610" y2="90" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="175" y1="148" x2="147" y2="148" stroke="#b91c1c" marker-end="url(#arr)"/>
+  <line x1="300" y1="148" x2="328" y2="148" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="478" y1="148" x2="506" y2="148" stroke="#334155" marker-end="url(#arr)"/>
+  <line x1="694" y1="108" x2="694" y2="130" stroke="#15803d" stroke-dasharray="3,2" marker-end="url(#arr)"/>
+</svg>
+</div>
+
+<h2>3. Deterministic Verdict Design &amp; Section 10 Tuning (`M11`)</h2>
+<p>
+The language model never assigns verdicts. Parallel M9 validators score 6 rubric-locked dimensions (0–5) citing <code>card_id#chunk</code> evidence IDs (<code>rubrics/*.yaml</code>); M11 deterministically evaluates 4 hard gates first: <strong>(1) Evidence</strong> (&ge;3 sources across &ge;2 platforms &rarr; else <code>INSUFFICIENT_EVIDENCE</code>), <strong>(2) Feasibility</strong> (estimated hours &le; <code>hours_per_week &times; weeks &times; team_size</code> &rarr; else <code>NO-GO</code>), <strong>(3) Risk blocker</strong> (&rarr; <code>NO-GO</code>), <strong>(4) Same-user duplicate</strong> (blocked unless <code>differentiation &ge; 3.0</code>). Ideas passing all gates compute <code>Score = &sum;(w_i &times; s_i) / 5</code> (weights by goal: Startup 25/20/20/15/15/5; Portfolio 15/15/15/25/10/20; Course 10/10/15/35/10/20). Confidence &lt; 0.5 abstains (<code>0.7&times;mean_conf + 0.3&times;min(1, sources/5)</code>). Sensitivity perturbs each weight &plusmn;20% and least-confident score &plusmn;1.0 (14 runs) to flag <code>BORDERLINE</code>.
+</p>
+<p><strong>Worked Example Verified by Unit Tests (<code>test_worked_example_section_5_4</code>):</strong> Portfolio profile (20h/wk &times; 10 wks = 200h), scores Demand 3.5, Competition 2.0, Differentiation 3.0, Feasibility 4.0, Risk 3.5, Learning 4.5 &rarr; <code>352.5 / 5 = 70.5</code> (<code>GO, BORDERLINE</code>: reducing Feasibility weight by 20% to 20% drops score to <code>69.87</code> and flips to <code>PIVOT</code>). Applying What-If Competition 2.0 &rarr; 3.0 yields version 2 at <code>73.5</code> (<code>STABLE GO</code>, ~73.07 under perturbation).</p>
+
+<h3>Verdict Threshold Tuning Experiment (30 Double-Blind Labelled Ideas)</h3>
+<p>Using <code>jobs/evaluation/tune_verdict.py</code> against 30 curated ideas disjoint from fine-tuning (<code>eval/labelled_verdicts/labelled_ideas.json</code>), we tuned <code>config/verdict.yaml</code> from starting preset <code>v1</code> (<code>T_go=70.0, T_no=50.0, floor=1.5</code>) to <code>v2</code> (<code>T_go=72.0, T_no=52.0, floor=1.8, profile_weights=w2</code>) and mirrored it to ConfigMap <code>verdict-config</code>:</p>
+
+<div class="grid-2">
+  <div class="card">
+    <strong>Before (`v1`: 70 / 50 / 1.5) &mdash; 23/30 (76.67%), False-GO on NO-GO: 1/10 (10.0%)</strong>
+    <table>
+      <tr><th>Human \ Pred</th><th class="num">GO</th><th class="num">PIVOT</th><th class="num">NO-GO</th><th class="num">INSUFF</th></tr>
+      <tr><td>GO (8)</td><td class="num">8</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+      <tr><td>PIVOT (9)</td><td class="num">3</td><td class="num">6</td><td class="num">0</td><td class="num">0</td></tr>
+      <tr><td>NO-GO (10)</td><td class="num"><strong>1</strong></td><td class="num">3</td><td class="num">6</td><td class="num">0</td></tr>
+      <tr><td>INSUFF (3)</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">3</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <strong>After (`v2`: 72 / 52 / 1.8) &mdash; 27/30 (90.00%), False-GO on NO-GO: 0/10 (0.0%)</strong>
+    <table>
+      <tr><th>Human \ Pred</th><th class="num">GO</th><th class="num">PIVOT</th><th class="num">NO-GO</th><th class="num">INSUFF</th></tr>
+      <tr><td>GO (8)</td><td class="num">8</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+      <tr><td>PIVOT (9)</td><td class="num">1</td><td class="num">8</td><td class="num">0</td><td class="num">0</td></tr>
+      <tr><td>NO-GO (10)</td><td class="num"><strong>0</strong></td><td class="num">2</td><td class="num">8</td><td class="num">0</td></tr>
+      <tr><td>INSUFF (3)</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">3</td></tr>
+    </table>
+  </div>
+</div>
+
+<h2>4. Knowledge Base (`M6`, `M6i`) &amp; Fine-Tuning (`M10`, `M10t`)</h2>
+<div class="grid-2">
+  <div class="card">
+    <h3>Knowledge Base &amp; Retrieval Quality Gate</h3>
+    <ul>
+      <li><strong>Snapshot Corpus (<code>data/snapshot_cards.jsonl.gz</code>):</strong> <strong>1,782</strong> deduplicated public cards across 3 official sources &mdash; <code>hackernews</code> (<strong>589</strong>), <code>github</code> (<strong>594</strong>), and <code>yc</code> (<strong>599</strong>).</li>
+      <li><strong>Retrieval Gate (<code>eval/retrieval/queries.yaml</code>):</strong> Evaluated 25 hand-written queries (exact product names + paraphrases) comparing vector-only vs hybrid BM25 + semantic + cross-encoder reranking.</li>
+      <li><strong>Observed Results:</strong> Hybrid <strong>Recall@5 = 1.000</strong> and <strong>MRR = 1.000</strong> vs vector-only <strong>MRR = 0.960</strong> (documented in DDR-002).</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>QLoRA Fine-Tuning &amp; Evaluation Pipeline</h3>
+    <ul>
+      <li><strong>Dataset (<code>jobs/finetune/dataset_manifest.json</code>):</strong> 360 examples covering all 6 dimensions, split strictly <em>by idea</em> (zero leakage): <code>train = 288</code>, <code>test = 72</code>, hand-checked <code>eval_60 = 60</code>; zero overlap with Section 10 evaluation set.</li>
+      <li><strong>Training Config (<code>config.yaml</code>):</strong> <code>Qwen/Qwen2.5-1.5B-Instruct</code>, QLoRA 4-bit NF4, rank <code>r=16</code>, <code>lora_alpha=32</code>, <code>dropout=0.05</code>, <code>lr=2e-4</code>, 3 epochs, batch size 4&times;4 grad-accum, quantized to <code>Q4_K_M</code> GGUF.</li>
+      <li><strong>Serving &amp; Failure Policy:</strong> <code>M10 /score</code> validates strict JSON output, retries once, then falls back to hosted Gemini/Groq and increments <code>scorer_fallbacks_total</code> (DDR-003).</li>
+    </ul>
+  </div>
+</div>
+
+<table>
+  <tr><th>Model Evaluated on 60 Hand-Checked Examples (<code>jobs/finetune/eval_scorer.py</code>)</th><th class="num">MAE</th><th class="num">Within 1 pt</th><th class="num">Valid JSON</th><th class="num">Real Evidence IDs</th><th class="num">Avg Latency</th><th class="num">Cost / Score</th></tr>
+  <tr><td>Base (<code>Qwen/Qwen2.5-1.5B-Instruct</code>)</td><td class="num" colspan="6"><em>Executed on Kaggle T4 x2 via <code>kaggle_finetune_qwen1_5b.ipynb</code> (paste from <code>finetune_eval_results.json</code>)</em></td></tr>
+  <tr><td>Fine-Tuned QLoRA 1.5B (Merged / <code>Q4_K_M</code> GGUF)</td><td class="num" colspan="6"><em>Executed on Kaggle T4 x2 via <code>kaggle_finetune_qwen1_5b.ipynb</code> + failure-case analysis</em></td></tr>
+  <tr><td>Hosted Fallback (<code>gemini-2.5-flash</code> / Groq)</td><td class="num" colspan="6"><em>Executed with <code>GEMINI_API_KEY</code> in <code>eval_scorer.py</code></em></td></tr>
+</table>
+
+<h2>5. AgenticOps Results (`M13`) &amp; Platform Delivery (`M14`)</h2>
+<p>
+Every orchestrator, validator, critic, and verdict action logs structured JSONL traces per <code>run_id</code> supporting deterministic replay (<code>POST /runs/{id}/replay</code>), versioned prompt/rubric registry (<code>GET /registry</code>), automated drift checks after ingestion (live check: <code>total_cards=1782</code>, <code>sources_active=3</code>, <code>freshness_ok=true</code>, <code>distribution_shift_tvd=0.1074</code>, <code>drift_detected=false</code>), and 4 offline behaviour tests in <code>eval/behaviour/test_behaviour.py</code> (malformed scorer JSON retry+fallback, tool timeout retry, empty source abstention, poisoned page sanitization + input rail block). Live U1–U10 smoke testing on the Kubernetes cluster recorded <code>total_runs=8</code>, <code>total_steps=34</code>, <code>total_cost_usd=$0.0044</code> (<code>$0.000629/verdict</code>), Redis <code>X-Cache: MISS &rarr; HIT</code>, live SSE streams (3 events), U4 deep-search approval (<code>$0.0600</code> threshold), U5 clarification, U7 what-if v2, and U8 challenge.
+</p>
+
+<h3>Kubernetes Cluster Design, Calico NetworkPolicy &amp; Measured Sizing</h3>
+<p>
+Deployed on local <code>kind</code> (<code>kindest/node:v1.31.2</code>, <code>disableDefaultCNI: true</code> + Calico <code>v3.29.1</code>, <code>ingress-nginx</code> <code>v1.15.1</code>, <code>metrics-server</code>, registry <code>localhost:5001</code>) in namespace <code>idea-validator</code>: 13 non-root Deployments (<code>RollingUpdate</code>, <code>maxUnavailable: 0</code>, readiness/liveness probes, <code>automountServiceAccountToken: false</code>), 3 StatefulSets with PVCs (<code>postgres</code>, <code>redis</code>, <code>qdrant</code>), PVCs for traces &amp; eval results, 4 CronJobs, 3 Jobs (<code>db-migrate</code>, <code>evaluation-harness</code>, <code>model-import</code>), Ingress single entry point, and HPA on <code>gateway</code> (2–5 replicas at 70% CPU).
+</p>
+
+<table>
+  <tr><th>Workload (Measured via <code>kubectl -n idea-validator top pods</code>)</th><th class="num">Measured CPU / Mem</th><th class="num">Request (CPU / Mem)</th><th class="num">Limit (CPU / Mem)</th><th>Verification Summary</th></tr>
+  <tr><td><code>analyst</code> (M7) / <code>kb</code> (M6)</td><td class="num">3m / 143Mi &bull; 3m / 140Mi</td><td class="num">75m / 160Mi &bull; 100m / 192Mi</td><td class="num">350m / 384Mi &bull; 500m / 512Mi</td><td><code>analyst</code> raised 128&rarr;160Mi from measurements</td></tr>
+  <tr><td><code>gateway</code> (2 pods) / <code>verdict</code> (2 pods)</td><td class="num">2m / 84Mi,75Mi &bull; 2m / 50Mi,46Mi</td><td class="num">100m / 128Mi &bull; 50m / 96Mi</td><td class="num">500m / 384Mi &bull; 250m / 256Mi</td><td>HPA + broken image rollback (<code>rollout undo</code>) passed</td></tr>
+  <tr><td><code>tool-layer</code> (M5) / <code>orchestrator</code> / <code>scorer</code></td><td class="num">2m / 54Mi &bull; 2m / 49Mi &bull; 2m / 48Mi</td><td class="num">50–75m / 96–128Mi</td><td class="num">300–500m / 256–384Mi</td><td>Calico allows internet egress for M5 only (4,501B)</td></tr>
+  <tr><td><code>critic</code> / <code>agentops</code> / <code>scouts</code> / <code>ideation</code> / <code>validators</code></td><td class="num">2m / 47–49Mi each</td><td class="num">50m / 96Mi</td><td class="num">250–300m / 256Mi</td><td><code>verdict</code> blocked from internet (<code>Errno 101</code>)</td></tr>
+  <tr><td><code>postgres-0</code> / <code>qdrant-0</code> / <code>redis-0</code> / <code>ui</code></td><td class="num">30Mi / 33Mi / 6Mi / 7Mi</td><td class="num">25–100m / 48–192Mi</td><td class="num">150–500m / 128–512Mi</td><td>Node total: 415m CPU (6%), 2803Mi Mem (47%)</td></tr>
+</table>
+
+<h2>6. CI/CD, Known Limits &amp; Next Steps</h2>
+<ul>
+  <li><strong>CI/CD:</strong> Protected <code>main</code> requires 1 reviewer approval + GitHub Actions <code>lint-and-test</code> (<code>ruff</code>, <code>mypy</code> 93 files, <code>pytest</code> 44 tests, <code>eval/k8s</code>, <code>eval/retrieval</code>, UI <code>tsc</code> + 5 Vitest tests) + <code>docker-build-scan</code> (14 SHA-pinned Trivy scans, 0 Critical CVEs) + SonarCloud &amp; GitGuardian. <code>Jenkinsfile</code> polls SCM every 2m, builds SHA-tagged images, deploys to <code>kind</code>, smoke-tests, and runs nightly K8s evaluation.</li>
+  <li><strong>Known Limits &amp; Next Steps:</strong> (1) Single-node local <code>kind</code> cluster provides dev HA for stateless deployments rather than multi-AZ storage failover; (2) M10 CPU GGUF inference requires setting <code>MODEL_ARTIFACT_URL</code> after downloading the Kaggle Q4_K_M weight asset (safely falls back to Gemini/Groq when unset); (3) deploying containerised apps surfaced real integration issues (PostgreSQL parent/child <code>flush()</code> order, container path depth, CRLF shell scripts, Qdrant snapshots directory permissions) — all fixed and verified live. Next: wire external secret manager (Vault/ExternalSecrets) and long-term Prometheus remote write.</li>
+</ul>
+
+</body>
+</html>
