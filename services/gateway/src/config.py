@@ -21,6 +21,8 @@ class GatewaySettings(BaseSettings):
     cache_ttl_seconds: int = 300
     cors_origins: str = "*"
     verdict_url: str = Field(default="http://verdict:8000")
+    orchestrator_url: str = Field(default="http://orchestrator:8000")
+    agentops_url: str = Field(default="http://agentops:8000")
     rubric_version: str = Field(default="r1")
     engine_version: str = Field(default="m11@v1")
 

@@ -36,8 +36,10 @@ jobs:
           services/ideation/src
           services/scorer/src
           services/validators/src
+          services/agentops/src
+          services/orchestrator/src
 
-      - name: Unit & API tests (All Services)
+      - name: Unit, Integration & Behaviour Tests
         run: >
           pytest
           services/verdict
@@ -50,6 +52,9 @@ jobs:
           services/ideation
           services/scorer
           services/validators
+          services/agentops
+          services/orchestrator
+          eval/behaviour
           -v
 
       - name: Retrieval quality gate (>=20 queries)
@@ -165,6 +170,28 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: validators:${{ github.sha }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL
+
+      - name: Build agentops container image
+        run: docker build -t agentops:${{ github.sha }} -f services/agentops/Dockerfile .
+      - name: Scan agentops image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: agentops:${{ github.sha }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL
+
+      - name: Build orchestrator container image
+        run: docker build -t orchestrator:${{ github.sha }} -f services/orchestrator/Dockerfile .
+      - name: Scan orchestrator image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: orchestrator:${{ github.sha }}
           format: table
           exit-code: "1"
           ignore-unfixed: true

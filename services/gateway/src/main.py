@@ -14,7 +14,7 @@ from services.gateway.src.deps import AppContainer
 from services.gateway.src.metrics import GATEWAY_REQUEST_COUNT, GATEWAY_REQUEST_LATENCY
 from services.gateway.src.providers.cache import CacheProvider, RedisCacheProvider
 from services.gateway.src.providers.rate_limit import RateLimiter, RedisRateLimiter
-from services.gateway.src.routes import auth, health, ideas, profile
+from services.gateway.src.routes import auth, health, ideas, profile, workflows
 from shared.logging import RequestIdMiddleware, configure_logging
 
 logger = configure_logging("gateway")
@@ -83,6 +83,7 @@ def create_app(
     application.include_router(auth.router)
     application.include_router(profile.router)
     application.include_router(ideas.router)
+    application.include_router(workflows.router)
     return application
 
 
