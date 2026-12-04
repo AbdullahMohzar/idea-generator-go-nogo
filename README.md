@@ -85,3 +85,8 @@ docker compose -f docker-compose.jenkins.yml up --build -d
 - [Kubernetes Measurements & Verification](docs/k8s_measurements.md)
 - [AI-Usage Log](docs/ai_usage_log.md)
 - [Team Contribution Table](docs/contribution_table.md)
+
+## Submission & Verification Notes
+- **Cluster Target:** Kubernetes (kind v0.25.0 + Calico 3.29.1 NetworkPolicy) verified by Abdullah Mohzar.
+- **Pipeline Trigger:** Jenkins SCM polling + nightly evaluation harness (docs/k8s_measurements.md).
+- **Conflict Line:** Intentionally modified on docs/merge-conflict-demo to demonstrate PR merge conflict resolution.
