@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import gc
 import importlib
+import inspect
 import json
 import re
 import time
@@ -18,7 +20,7 @@ from shared.llm import GeminiGroqClient
 _ID_IN_TEXT_RE = re.compile(r"\[([A-Za-z0-9_]+#c\d+)\]")
 
 
-def _validate_path(path: Path, allowed_suffixes: tuple[str, ...]) -> Path:
+def _validate_path(path: Path, allowed_suffixes: tuple[str, ...] = ()) -> Path:
     """Reject parent traversal and unexpected file extensions on CLI paths."""
     if ".." in path.parts:
         raise ValueError(f"Path traversal ('..') is not allowed in path: {path}")
@@ -104,42 +106,85 @@ def _run_hf_eval(
     torch: Any = importlib.import_module("torch")
     transformers: Any = importlib.import_module("transformers")
 
-    tokenizer = transformers.AutoTokenizer.from_pretrained(model_id_or_path)
+    tokenizer = transformers.AutoTokenizer.from_pretrained(model_id_or_path, trust_remote_code=True)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
-    dtype = torch.float16 if torch.cuda.is_available() else torch.float32
-    model = transformers.AutoModelForCausalLM.from_pretrained(
-        model_id_or_path,
-        torch_dtype=dtype,
-        device_map="auto" if torch.cuda.is_available() else None,
-    )
+
+    use_cuda = bool(torch.cuda.is_available())
+    dtype = torch.float16 if use_cuda else torch.float32
+    params = inspect.signature(transformers.AutoModelForCausalLM.from_pretrained).parameters
+    model_kwargs: dict[str, Any] = {
+        "device_map": {"": 0} if use_cuda else None,
+        "trust_remote_code": True,
+    }
+    if "dtype" in params:
+        model_kwargs["dtype"] = dtype
+    else:
+        model_kwargs["torch_dtype"] = dtype
+
+    model = transformers.AutoModelForCausalLM.from_pretrained(model_id_or_path, **model_kwargs)
     model.eval()
 
     preds: list[tuple[str, float, float, set[str], float, float]] = []
-    for idx, row in enumerate(rows):
-        msgs = row["messages"]
-        human_score = float(json.loads(msgs[2]["content"])["score"])
-        valid_ids = set(_ID_IN_TEXT_RE.findall(msgs[1]["content"]))
-        prompt = tokenizer.apply_chat_template(
-            msgs[:2],
-            tokenize=False,
-            add_generation_prompt=True,
-        )
-        inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
-        t0 = time.perf_counter()
-        with torch.no_grad():
-            generated = model.generate(
-                **inputs,
-                max_new_tokens=220,
-                do_sample=False,
-                pad_token_id=tokenizer.pad_token_id,
+    try:
+        for idx, row in enumerate(rows):
+            msgs = row["messages"]
+            human_score = float(json.loads(msgs[2]["content"])["score"])
+            valid_ids = set(_ID_IN_TEXT_RE.findall(msgs[1]["content"]))
+            prompt = tokenizer.apply_chat_template(
+                msgs[:2],
+                tokenize=False,
+                add_generation_prompt=True,
             )
-        lat = (time.perf_counter() - t0) * 1000.0
-        new_tokens = generated[0][inputs["input_ids"].shape[1] :]
-        raw = str(tokenizer.decode(new_tokens, skip_special_tokens=True))
-        preds.append((raw, human_score, lat, valid_ids, 0.0, float(idx)))
+            inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
+            t0 = time.perf_counter()
+            with torch.no_grad():
+                generated = model.generate(
+                    **inputs,
+                    max_new_tokens=220,
+                    do_sample=False,
+                    pad_token_id=tokenizer.pad_token_id,
+                )
+            lat = (time.perf_counter() - t0) * 1000.0
+            new_tokens = generated[0][inputs["input_ids"].shape[1] :]
+            raw = str(tokenizer.decode(new_tokens, skip_special_tokens=True))
+            preds.append((raw, human_score, lat, valid_ids, 0.0, float(idx)))
+            if (idx + 1) % 10 == 0 or (idx + 1) == len(rows):
+                print(f"[{label}] evaluated {idx + 1}/{len(rows)}")
+    finally:
+        del model, tokenizer
+        gc.collect()
+        if use_cuda:
+            torch.cuda.empty_cache()
 
     return _score_predictions(label, preds)
+
+
+async def _call_hosted_with_retry(
+    hosted: GeminiGroqClient,
+    system_prompt: str,
+    user_prompt: str,
+    *,
+    max_attempts: int = 4,
+) -> tuple[str, float, float]:
+    """Retries transient Gemini/Groq 429/503 responses with exponential backoff."""
+    last_exc: Exception | None = None
+    for attempt in range(max_attempts):
+        try:
+            resp = await hosted.generate(
+                system_prompt,
+                user_prompt,
+                json_mode=True,
+                max_tokens=250,
+            )
+            return resp.text, float(resp.latency_ms), resp.cost_usd
+        except Exception as exc:
+            last_exc = exc
+            if attempt + 1 < max_attempts:
+                wait_s = min(65.0, 6.0 * (2**attempt))
+                await asyncio.sleep(wait_s)
+    assert last_exc is not None
+    raise last_exc
 
 
 async def run_eval(
@@ -148,6 +193,7 @@ async def run_eval(
     base_hf_id: str | None,
     finetuned_hf_path: str | None = None,
     output_path: Path | None = None,
+    hosted_delay_s: float = 4.5,
 ) -> None:
     safe_eval_file = _validate_path(eval_file, (".jsonl",))
     safe_gguf_path = _validate_path(gguf_path, (".gguf",)) if gguf_path is not None else None
@@ -206,22 +252,19 @@ async def run_eval(
             msgs = row["messages"]
             human_score = float(json.loads(msgs[2]["content"])["score"])
             valid_ids = set(_ID_IN_TEXT_RE.findall(msgs[1]["content"]))
-            resp = await hosted.generate(
-                msgs[0]["content"],
-                msgs[1]["content"],
-                json_mode=True,
-                max_tokens=250,
-            )
-            h_preds.append(
-                (
-                    resp.text,
-                    human_score,
-                    float(resp.latency_ms),
-                    valid_ids,
-                    resp.cost_usd,
-                    float(idx),
+            if idx > 0 and hosted_delay_s > 0:
+                await asyncio.sleep(hosted_delay_s)
+            try:
+                text, lat_ms, cost_usd = await _call_hosted_with_retry(
+                    hosted,
+                    msgs[0]["content"],
+                    msgs[1]["content"],
                 )
-            )
+            except Exception as exc:
+                text, lat_ms, cost_usd = f"ERROR: {exc}", 0.0, 0.0
+            h_preds.append((text, human_score, lat_ms, valid_ids, cost_usd, float(idx)))
+            if (idx + 1) % 10 == 0 or (idx + 1) == len(rows):
+                print(f"[Hosted ({hosted.gemini_model})] evaluated {idx + 1}/{len(rows)}")
         h_m, h_fail = _score_predictions(f"Hosted ({hosted.gemini_model})", h_preds)
         results_table.append(h_m)
         all_failures[h_m.name] = h_fail[:3]
@@ -242,6 +285,8 @@ async def run_eval(
             f"| {m.name} | {m.mae} | {m.within_1pt_pct}% | {m.valid_json_pct}% | "
             f"{m.real_evidence_pct}% | {m.avg_latency_ms} | ${m.cost_per_score_usd} |"
         )
+
+    print("\nSample failures (for Section 6.3 analysis):", json.dumps(all_failures, indent=2))
 
     if safe_output_path is not None:
         safe_output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -269,6 +314,7 @@ def main() -> None:
     parser.add_argument("--base-hf", type=str, default=None)
     parser.add_argument("--finetuned-hf", type=str, default=None)
     parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--hosted-delay", type=float, default=4.5)
     args = parser.parse_args()
     asyncio.run(
         run_eval(
@@ -277,6 +323,7 @@ def main() -> None:
             args.base_hf,
             args.finetuned_hf,
             args.output,
+            args.hosted_delay,
         )
     )
 
