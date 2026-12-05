@@ -131,3 +131,33 @@ def test_kb_fastapi_endpoints() -> None:
         assert stats_resp.status_code == 200
         assert stats_resp.json()["total_cards"] == 3
         assert client.get("/metrics").status_code == 200
+
+
+def test_gibberish_query_returns_empty_for_u10_abstention() -> None:
+    kb = HybridKnowledgeBase()
+    now = datetime.now(UTC)
+    unrelated_hyper = IdeaCard(
+        id="card_yc_hyper",
+        name="Hyper",
+        summary="Hyper company knowledge graph for sales teams.",
+        problem="Sales reps lose call notes across CRM tabs.",
+        customer="enterprise sales",
+        niche_tags=["saas"],
+        stage="seed",
+        source="yc",
+        url="https://www.ycombinator.com/companies/hyper-crm",
+        published_at=date(2026, 7, 1),
+        fetched_at=now,
+        text="Hyper company brain powered by CRM integrations.",
+    )
+    kb.ingest_cards([*_sample_cards(), unrelated_hyper])
+
+    res = kb.search(
+        SearchRequest(
+            query="XyloQuantum Flux 9981 sub-quark hyper-calibrator telemetry for marsupials.",
+            top_k=5,
+        )
+    )
+    assert res.items == []
+
+

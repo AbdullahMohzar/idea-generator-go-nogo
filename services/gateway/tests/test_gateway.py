@@ -368,3 +368,51 @@ def test_rate_limit_health_ready_and_metrics(tmp_path: Path) -> None:
         m = client.get("/metrics")
         assert m.status_code == 200
         assert "gateway_requests_total" in m.text
+
+
+def test_whatif_creates_persisted_version_2(
+    gateway_client: tuple[TestClient, DatabaseManager, InMemoryCacheProvider],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    client, _, _ = gateway_client
+    reg = client.post(
+        "/auth/register",
+        json={"email": "whatif@nu.edu.pk", "password": "password-12345"},
+    ).json()
+    headers = {"Authorization": f"Bearer {reg['access_token']}"}
+
+    idea = client.post(
+        "/ideas",
+        headers=headers,
+        json={"title": "Versioned Idea", "text": "Initial version 1 idea text."},
+    ).json()
+    verdict_v1 = _sample_verdict(idea_id=idea["id"], score=65.0, verdict=VerdictLabel.PIVOT)
+    verdict_v2 = _sample_verdict(idea_id=idea["id"], score=74.0, verdict=VerdictLabel.GO)
+
+    async def fake_orch_post(
+        _container: object,
+        _path: str,
+        _payload: dict[str, object],
+    ) -> dict[str, object]:
+        sim_v2 = verdict_v2.model_copy(update={"version": 2}).model_dump(mode="json")
+        return {
+            "baseline_verdict": verdict_v1.model_dump(mode="json"),
+            "simulated_verdict": sim_v2,
+            "applied_change": "competition=4.5",
+        }
+
+    from services.gateway.src.routes import workflows as wf_routes
+
+    monkeypatch.setattr(wf_routes, "_orch_post", fake_orch_post)
+    resp = client.post(
+        f"/ideas/{idea['id']}/whatif",
+        headers=headers,
+        json={"run_id": "run_fake", "override_dimension": "competition", "override_score": 4.5},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["simulated_verdict"]["version"] == 2
+
+    versions = client.get(f"/ideas/{idea['id']}/versions", headers=headers)
+    assert versions.status_code == 200
+    assert [v["version"] for v in versions.json()] == [1, 2]
+

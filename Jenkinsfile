@@ -1,3 +1,6 @@
+final String KUBECONFIG_CRED_ID = 'idea-validator-kubeconfig'
+final String KUBECONFIG_VAR = 'KUBECONFIG'
+
 pipeline {
   agent any
 
@@ -21,19 +24,19 @@ pipeline {
 
     stage('Build') {
       steps {
-        sh './scripts/push_images.sh --build-only "$TAG"'
+        sh 'bash ./scripts/push_images.sh --build-only "$TAG"'
       }
     }
 
     stage('Push') {
       steps {
-        sh './scripts/push_images.sh --push-only "$TAG"'
+        sh 'bash ./scripts/push_images.sh --push-only "$TAG"'
       }
     }
 
     stage('Deploy') {
       steps {
-        withCredentials([file(credentialsId: 'idea-validator-kubeconfig', variable: 'KUBECONFIG')]) {
+        withCredentials([file(credentialsId: KUBECONFIG_CRED_ID, variable: KUBECONFIG_VAR)]) {
           sh '''
             kubectl apply -f k8s/00-namespace.yaml
             kubectl apply -f k8s/01-configmaps.yaml
@@ -57,8 +60,8 @@ pipeline {
 
     stage('Smoke') {
       steps {
-        withCredentials([file(credentialsId: 'idea-validator-kubeconfig', variable: 'KUBECONFIG')]) {
-          sh './scripts/smoke_test.sh'
+        withCredentials([file(credentialsId: KUBECONFIG_CRED_ID, variable: KUBECONFIG_VAR)]) {
+          sh 'bash ./scripts/smoke_test.sh'
         }
       }
     }
@@ -68,8 +71,8 @@ pipeline {
         triggeredBy 'TimerTrigger'
       }
       steps {
-        withCredentials([file(credentialsId: 'idea-validator-kubeconfig', variable: 'KUBECONFIG')]) {
-          sh './scripts/check_eval.sh "$TAG"'
+        withCredentials([file(credentialsId: KUBECONFIG_CRED_ID, variable: KUBECONFIG_VAR)]) {
+          sh 'bash ./scripts/check_eval.sh "$TAG"'
         }
       }
     }

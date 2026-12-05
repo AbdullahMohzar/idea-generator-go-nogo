@@ -18,6 +18,18 @@ from shared.llm import GeminiGroqClient
 _ID_IN_TEXT_RE = re.compile(r"\[([A-Za-z0-9_]+#c\d+)\]")
 
 
+def _validate_path(path: Path, allowed_suffixes: tuple[str, ...]) -> Path:
+    """Reject parent traversal and unexpected file extensions on CLI paths."""
+    if ".." in path.parts:
+        raise ValueError(f"Path traversal ('..') is not allowed in path: {path}")
+    resolved = path.resolve()
+    if allowed_suffixes and resolved.suffix.lower() not in allowed_suffixes:
+        raise ValueError(
+            f"Unexpected file extension '{resolved.suffix}' for {path}; expected {allowed_suffixes}"
+        )
+    return resolved
+
+
 @dataclass
 class EvalMetrics:
     name: str
@@ -137,12 +149,16 @@ async def run_eval(
     finetuned_hf_path: str | None = None,
     output_path: Path | None = None,
 ) -> None:
+    safe_eval_file = _validate_path(eval_file, (".jsonl",))
+    safe_gguf_path = _validate_path(gguf_path, (".gguf",)) if gguf_path is not None else None
+    safe_output_path = _validate_path(output_path, (".json",)) if output_path is not None else None
+
     rows = [
         json.loads(line)
-        for line in eval_file.read_text(encoding="utf-8").splitlines()
+        for line in safe_eval_file.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
-    print(f"Loaded {len(rows)} human-checked eval examples from {eval_file}")
+    print(f"Loaded {len(rows)} human-checked eval examples from {safe_eval_file}")
 
     results_table: list[EvalMetrics] = []
     all_failures: dict[str, list[dict[str, object]]] = {}
@@ -161,10 +177,10 @@ async def run_eval(
         results_table.append(ft_hf_m)
         all_failures[ft_hf_m.name] = ft_hf_fail[:3]
 
-    if gguf_path is not None and gguf_path.exists():
+    if safe_gguf_path is not None and safe_gguf_path.exists():
         from llama_cpp import Llama
 
-        llm = Llama(model_path=str(gguf_path), n_ctx=2048, n_threads=4, verbose=False)
+        llm = Llama(model_path=str(safe_gguf_path), n_ctx=2048, n_threads=4, verbose=False)
         ft_preds: list[tuple[str, float, float, set[str], float, float]] = []
         for idx, row in enumerate(rows):
             msgs = row["messages"]
@@ -227,9 +243,9 @@ async def run_eval(
             f"{m.real_evidence_pct}% | {m.avg_latency_ms} | ${m.cost_per_score_usd} |"
         )
 
-    if output_path is not None:
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(
+    if safe_output_path is not None:
+        safe_output_path.parent.mkdir(parents=True, exist_ok=True)
+        safe_output_path.write_text(
             json.dumps(
                 {
                     "results": [asdict(m) for m in results_table],
@@ -239,7 +255,7 @@ async def run_eval(
             ),
             encoding="utf-8",
         )
-        print(f"Saved evaluation results to {output_path}")
+        print(f"Saved evaluation results to {safe_output_path}")
 
 
 def main() -> None:

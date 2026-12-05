@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
+import os
 import time
 import uuid
 from datetime import UTC, datetime
@@ -42,8 +44,14 @@ _VERDICT_RANK = {
 class OrchestratorEngine:
     """Runs Discover & Validate state machines with retries, budgets, SSE events, and tracing."""
 
-    def __init__(self, clients: DownstreamClients | None = None) -> None:
+    def __init__(
+        self,
+        clients: DownstreamClients | None = None,
+        *,
+        rubric_version: str | None = None,
+    ) -> None:
         self._clients = clients or DownstreamClients()
+        self._rubric_version = rubric_version or os.getenv("RUBRIC_VERSION", "r1")
         self._runs: dict[str, RunState] = {}
         self._events: dict[str, list[RunEvent]] = {}
         self._step_seq: dict[str, int] = {}
@@ -57,9 +65,15 @@ class OrchestratorEngine:
     def get_events(self, run_id: str) -> list[RunEvent]:
         return list(self._events.get(run_id, []))
 
-    def _cache_key(self, idea_text: str, profile_version: int) -> str:
+    def _cache_key(
+        self,
+        idea_text: str,
+        profile_version: int,
+        rubric_version: str | None = None,
+    ) -> str:
         h = hashlib.sha256(idea_text.strip().encode("utf-8")).hexdigest()[:16]
-        return f"{h}:pv={profile_version}"
+        rv = rubric_version or self._rubric_version
+        return f"{h}:pv={profile_version}:rv={rv}"
 
     async def _trace(
         self,
@@ -254,7 +268,11 @@ class OrchestratorEngine:
                 return state
 
         # Check incremental cache before calling KB + M9
-        ckey = self._cache_key(f"{title}:{text}", state.profile.profile_version)
+        ckey = self._cache_key(
+            f"{title}:{text}",
+            state.profile.profile_version,
+            self._rubric_version,
+        )
         if ckey in self._score_cache:
             ev_items, dim_scores, gate_inputs = self._score_cache[ckey]
             await self._trace(
@@ -268,6 +286,25 @@ class OrchestratorEngine:
                 cache_hit=True,
             )
         else:
+            # Optional Step 2a: On-demand scout when deep search is approved
+            if state.deep_search and state.approved_deep_search:
+                t_sc = time.perf_counter()
+                scout_count = 0
+                with contextlib.suppress(Exception):
+                    sc_resp = await self._clients.scout_on_demand(source="hn", limit=5)
+                    scout_count = int(sc_resp.get("count", len(sc_resp.get("cards", []))))
+                await self._trace(
+                    run_id,
+                    agent="scouts",
+                    kind=TraceKind.TOOL_CALL,
+                    step="on_demand_scout",
+                    tool="scout_on_demand",
+                    input_summary="hn (limit=5)",
+                    output_summary=f"fetched {scout_count} fresh cards",
+                    latency_ms=int((time.perf_counter() - t_sc) * 1000),
+                    message=f"Deep search triggered on-demand M4 scout ({scout_count} cards).",
+                )
+
             # Step 2: Evidence retrieval from M6
             t_kb = time.perf_counter()
             top_k = 12 if (state.deep_search and state.approved_deep_search) else 6

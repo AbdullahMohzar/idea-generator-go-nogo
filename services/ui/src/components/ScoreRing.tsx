@@ -34,7 +34,13 @@ export function ScoreRing({ score, verdict, size = 104 }: Readonly<Props>) {
         flexShrink: 0,
       }}
     >
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        role="img"
+        aria-label={`Score ${score.toFixed(1)} out of 100 (${verdict})`}
+      >
         <circle
           cx={size / 2}
           cy={size / 2}

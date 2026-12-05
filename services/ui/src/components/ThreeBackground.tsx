@@ -190,7 +190,7 @@ export function ThreeBackground() {
     <canvas
       ref={canvasRef}
       className="three-bg-canvas"
-      aria-hidden="true"
+      role="presentation"
       data-testid="three-bg"
     />
   );
