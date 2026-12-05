@@ -6,7 +6,6 @@ import argparse
 import asyncio
 import gc
 import importlib
-import inspect
 import json
 import re
 import time
@@ -112,15 +111,13 @@ def _run_hf_eval(
 
     use_cuda = bool(torch.cuda.is_available())
     dtype = torch.float16 if use_cuda else torch.float32
-    params = inspect.signature(transformers.AutoModelForCausalLM.from_pretrained).parameters
+    tf_major = int(str(getattr(transformers, "__version__", "4")).split(".")[0])
+    dtype_key = "dtype" if tf_major >= 5 else "torch_dtype"
     model_kwargs: dict[str, Any] = {
         "device_map": {"": 0} if use_cuda else None,
         "trust_remote_code": True,
+        dtype_key: dtype,
     }
-    if "dtype" in params:
-        model_kwargs["dtype"] = dtype
-    else:
-        model_kwargs["torch_dtype"] = dtype
 
     model = transformers.AutoModelForCausalLM.from_pretrained(model_id_or_path, **model_kwargs)
     model.eval()

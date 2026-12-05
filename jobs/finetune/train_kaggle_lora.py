@@ -11,6 +11,7 @@ Run on Kaggle (GPU T4 / T4 x2) with:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import gc
 import importlib
 import inspect
@@ -107,22 +108,25 @@ def train(
     tokenizer.padding_side = "right"
 
     dtype = torch.float16 if use_cuda else torch.float32
-    from_pretrained_params = inspect.signature(
-        transformers_mod.AutoModelForCausalLM.from_pretrained
-    ).parameters
+    tf_major = int(str(getattr(transformers_mod, "__version__", "4")).split(".")[0])
+    dtype_key = "dtype" if tf_major >= 5 else "torch_dtype"
     model_kwargs: dict[str, Any] = {
         "device_map": {"": 0} if use_cuda else None,
         "trust_remote_code": True,
+        dtype_key: dtype,
     }
-    if "dtype" in from_pretrained_params:
-        model_kwargs["dtype"] = dtype
-    else:
-        model_kwargs["torch_dtype"] = dtype
 
     model = transformers_mod.AutoModelForCausalLM.from_pretrained(base_model, **model_kwargs)
     model.config.use_cache = False
     if hasattr(model, "enable_input_require_grads"):
         model.enable_input_require_grads()
+
+    # Kaggle preinstalls torchao==0.10.0 which crashes peft's optional torchao check
+    for mod_name in ("peft.import_utils", "peft.tuners.lora.torchao"):
+        with contextlib.suppress(Exception):
+            m: Any = importlib.import_module(mod_name)
+            if hasattr(m, "is_torchao_available"):
+                m.is_torchao_available = lambda: False
 
     peft_config = peft_mod.LoraConfig(
         r=int(lora_cfg["r"]),
