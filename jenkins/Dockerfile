@@ -1,4 +1,4 @@
-FROM jenkins/jenkins:2.479.3-lts-jdk17
+FROM jenkins/jenkins:2.580.3-lts-jdk21
 USER root
 
 ARG KUBECTL_VERSION=v1.31.4
@@ -12,3 +12,4 @@ RUN apt-get -o Acquire::ForceIPv4=true update && \
     rm -rf /var/lib/apt/lists/*
 
 USER jenkins
+RUN jenkins-plugin-cli --plugins git workflow-aggregator credentials-binding pipeline-stage-view
