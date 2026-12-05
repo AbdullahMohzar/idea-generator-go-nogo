@@ -1,0 +1,115 @@
+{
+  "training": {
+    "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "method": "FP16 LoRA (r=16, alpha=32, dropout=0.05)",
+    "gpu": "Tesla T4 (CUDA 13.0)",
+    "trainable_params": 18464768,
+    "all_params": 1562179072,
+    "trainable_pct": 1.182,
+    "train_examples": 288,
+    "eval_examples": 60,
+    "epochs": 3,
+    "learning_rate": 0.0002,
+    "batch_size": "4 x 4 grad_accum",
+    "train_loss_start": 2.44,
+    "train_loss_end": 1.002,
+    "eval_loss_by_epoch": [1.586, 1.303, 1.292],
+    "train_runtime_seconds": 745.2,
+    "gguf_file": "scorer-qwen25-1.5b-q4_k_m.gguf",
+    "gguf_size_mb": 941
+  },
+  "results": [
+    {
+      "name": "Base (Qwen/Qwen2.5-1.5B-Instruct)",
+      "n_examples": 60,
+      "mae": 0.9,
+      "within_1pt_pct": 68.3,
+      "valid_json_pct": 100.0,
+      "real_evidence_pct": 86.7,
+      "avg_latency_ms": 4949.8,
+      "cost_per_score_usd": 0.0
+    },
+    {
+      "name": "Fine-Tuned Qwen2.5-1.5B (Merged)",
+      "n_examples": 60,
+      "mae": 0.303,
+      "within_1pt_pct": 93.3,
+      "valid_json_pct": 100.0,
+      "real_evidence_pct": 100.0,
+      "avg_latency_ms": 3008.5,
+      "cost_per_score_usd": 0.0
+    },
+    {
+      "name": "Hosted (groq:allam-2-7b)",
+      "n_examples": 60,
+      "mae": 1.108,
+      "within_1pt_pct": 66.7,
+      "valid_json_pct": 100.0,
+      "real_evidence_pct": 63.3,
+      "avg_latency_ms": 306.0,
+      "cost_per_score_usd": 0.000586
+    }
+  ],
+  "sample_failures": {
+    "Base (Qwen/Qwen2.5-1.5B-Instruct)": [
+      {
+        "index": 0,
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "reason": "No credible evidence of user demand or pain."
+      },
+      {
+        "index": 1,
+        "human_score": 2.0,
+        "predicted_score": 0.0,
+        "reason": "No credible evidence of user demand or pain."
+      },
+      {
+        "index": 10,
+        "human_score": 4.0,
+        "predicted_score": 1.0,
+        "reason": "The idea describes a saturated market with entrenched free defaults, dominated by heavily funded incumbents or free platform-native features, which aligns closely with the given evidence."
+      }
+    ],
+    "Fine-Tuned Qwen2.5-1.5B (Merged)": [
+      {
+        "index": 21,
+        "human_score": 3.0,
+        "predicted_score": 0.8,
+        "reason": "Found 0 gap indicator(s) with clone similarity 0.0."
+      },
+      {
+        "index": 23,
+        "human_score": 2.0,
+        "predicted_score": 0.5,
+        "reason": "Found 0 gap indicator(s) with clone similarity 0.50."
+      },
+      {
+        "index": 26,
+        "human_score": 2.5,
+        "predicted_score": 0.5,
+        "reason": "Found 0 gap indicator(s) with clone similarity 0.29."
+      }
+    ],
+    "Hosted (groq:allam-2-7b)": [
+      {
+        "index": 3,
+        "human_score": 5.0,
+        "predicted_score": 3.0,
+        "reason": "Five independent sources mention the concept of FluxCap and its capabilities, indicating user demand and interest in the platform."
+      },
+      {
+        "index": 5,
+        "human_score": 4.5,
+        "predicted_score": 3.0,
+        "reason": "Five sources mention robotics and pain points, indicating demand and pain for robotics solutions."
+      },
+      {
+        "index": 10,
+        "human_score": 4.0,
+        "predicted_score": 2.0,
+        "reason": "The idea of Opsis has one direct competitor (a saturated product with zero differentiation) and the market is fragmented with no dominant winner (as evidenced by the exact clone and saturated product). However, the evidence lacks information about funding, user segment, and market saturation, which would provide a more comprehensive evaluation of competition."
+      }
+    ]
+  }
+}

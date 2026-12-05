@@ -127,10 +127,10 @@ The language model never assigns verdicts. Parallel M9 validators score 6 rubric
     </ul>
   </div>
   <div class="card">
-    <h3>QLoRA Fine-Tuning &amp; Evaluation Pipeline</h3>
+    <h3>LoRA Fine-Tuning &amp; Evaluation Pipeline</h3>
     <ul>
       <li><strong>Dataset (<code>jobs/finetune/dataset_manifest.json</code>):</strong> 360 examples covering all 6 dimensions, split strictly <em>by idea</em> (zero leakage): <code>train = 288</code>, <code>test = 72</code>, hand-checked <code>eval_60 = 60</code>; zero overlap with Section 10 evaluation set.</li>
-      <li><strong>Training Config (<code>config.yaml</code>):</strong> <code>Qwen/Qwen2.5-1.5B-Instruct</code>, QLoRA 4-bit NF4, rank <code>r=16</code>, <code>lora_alpha=32</code>, <code>dropout=0.05</code>, <code>lr=2e-4</code>, 3 epochs, batch size 4&times;4 grad-accum, quantized to <code>Q4_K_M</code> GGUF.</li>
+      <li><strong>Training Config (<code>config.yaml</code>, Kaggle Tesla T4):</strong> <code>Qwen/Qwen2.5-1.5B-Instruct</code>, FP16 LoRA (<code>r=16</code>, <code>lora_alpha=32</code>, <code>dropout=0.05</code>, 18.46M trainable / 1.56B total = 1.18%), <code>lr=2e-4</code>, 3 epochs (745.2s), eval loss decreased smoothly (<code>1.586 &rarr; 1.303 &rarr; 1.292</code>), quantized via <code>llama.cpp</code> to a <code>941 MB Q4_K_M</code> GGUF.</li>
       <li><strong>Serving &amp; Failure Policy:</strong> <code>M10 /score</code> validates strict JSON output, retries once, then falls back to hosted Gemini/Groq and increments <code>scorer_fallbacks_total</code> (DDR-003).</li>
     </ul>
   </div>
@@ -138,10 +138,13 @@ The language model never assigns verdicts. Parallel M9 validators score 6 rubric
 
 <table>
   <tr><th>Model Evaluated on 60 Hand-Checked Examples (<code>jobs/finetune/eval_scorer.py</code>)</th><th class="num">MAE</th><th class="num">Within 1 pt</th><th class="num">Valid JSON</th><th class="num">Real Evidence IDs</th><th class="num">Avg Latency</th><th class="num">Cost / Score</th></tr>
-  <tr><td>Base (<code>Qwen/Qwen2.5-1.5B-Instruct</code>)</td><td class="num" colspan="6"><em>Executed on Kaggle T4 x2 via <code>kaggle_finetune_qwen1_5b.ipynb</code> (paste from <code>finetune_eval_results.json</code>)</em></td></tr>
-  <tr><td>Fine-Tuned QLoRA 1.5B (Merged / <code>Q4_K_M</code> GGUF)</td><td class="num" colspan="6"><em>Executed on Kaggle T4 x2 via <code>kaggle_finetune_qwen1_5b.ipynb</code> + failure-case analysis</em></td></tr>
-  <tr><td>Hosted Fallback (<code>gemini-2.5-flash</code> / Groq)</td><td class="num" colspan="6"><em>Executed with <code>GEMINI_API_KEY</code> in <code>eval_scorer.py</code></em></td></tr>
+  <tr><td>Base (<code>Qwen/Qwen2.5-1.5B-Instruct</code>)</td><td class="num">0.900</td><td class="num">68.3%</td><td class="num">100.0%</td><td class="num">86.7%</td><td class="num">4,949.8 ms</td><td class="num">$0.000000</td></tr>
+  <tr><td><strong>Fine-Tuned LoRA 1.5B (Merged)</strong></td><td class="num"><strong>0.303</strong></td><td class="num"><strong>93.3%</strong></td><td class="num"><strong>100.0%</strong></td><td class="num"><strong>100.0%</strong></td><td class="num">3,008.5 ms</td><td class="num">$0.000000</td></tr>
+  <tr><td>Hosted (<code>groq:allam-2-7b</code>)</td><td class="num">1.108</td><td class="num">66.7%</td><td class="num">100.0%</td><td class="num">63.3%</td><td class="num">306.0 ms</td><td class="num">$0.000586</td></tr>
 </table>
+<p>
+  <strong>Where Fine-Tuning Did Not Help (Section 6.3 Failure Analysis):</strong> Across all 60 held-out examples, the fine-tuned LoRA reduced MAE by <strong>66.3%</strong> (<code>0.900 &rarr; 0.303</code>) and reached <strong>100.0%</strong> real evidence ID grounding. However, on three <code>differentiation</code> examples where computed features showed <code>gap_evidence_count = 0</code> (e.g., index #21: human <code>3.0</code> vs. predicted <code>0.8</code>; #23: <code>2.0</code> vs. <code>0.5</code>; #26: <code>2.5</code> vs. <code>0.5</code>), the fine-tuned model over-penalized scores below <code>1.0</code>. In the 288-row training split, zero extracted gap indicators correlated strongly with exact clones (score <code>0.5</code>), causing the small 1.5B LoRA adapter to overfit to that feature shortcut instead of rewarding moderate clone similarity (<code>0.29–0.50</code>). Balancing zero-gap non-clone examples in future dataset revisions mitigates this shortcut.
+</p>
 
 <h2>5. AgenticOps Results (`M13`) &amp; Platform Delivery (`M14`)</h2>
 <p>
