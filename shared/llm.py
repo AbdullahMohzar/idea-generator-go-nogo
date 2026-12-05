@@ -62,7 +62,7 @@ class GeminiGroqClient(LLMProvider):
         self.groq_api_key: str = (
             groq_api_key if groq_api_key is not None else (os.getenv("GROQ_API_KEY") or "")
         )
-        self.groq_model: str = groq_model or os.getenv("GROQ_MODEL") or "llama-3.3-70b-versatile"
+        self.groq_model: str = groq_model or os.getenv("GROQ_MODEL") or "allam-2-7b"
         self.timeout_seconds = timeout_seconds
 
     async def generate(

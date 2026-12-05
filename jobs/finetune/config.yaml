@@ -1,5 +1,5 @@
 base_model: "Qwen/Qwen2.5-1.5B-Instruct"
-method: "QLoRA (4-bit NF4)"
+method: "LoRA (FP16 base + FP32 adapters, r=16)"
 platform: "Kaggle T4 GPU (16GB VRAM)"
 lora:
   r: 16
