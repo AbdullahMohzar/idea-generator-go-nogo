@@ -163,7 +163,7 @@ async def _call_hosted_with_retry(
     user_prompt: str,
     *,
     max_attempts: int = 4,
-) -> tuple[str, float, float]:
+) -> tuple[str, float, float, str]:
     """Retries transient Gemini/Groq 429/503 responses with exponential backoff."""
     last_exc: Exception | None = None
     for attempt in range(max_attempts):
@@ -174,7 +174,7 @@ async def _call_hosted_with_retry(
                 json_mode=True,
                 max_tokens=250,
             )
-            return resp.text, float(resp.latency_ms), resp.cost_usd
+            return resp.text, float(resp.latency_ms), resp.cost_usd, f"{resp.provider}:{resp.model}"
         except Exception as exc:
             last_exc = exc
             if attempt + 1 < max_attempts:
@@ -191,6 +191,7 @@ async def run_eval(
     finetuned_hf_path: str | None = None,
     output_path: Path | None = None,
     hosted_delay_s: float = 4.5,
+    hosted_provider: str = "auto",
 ) -> None:
     safe_eval_file = _validate_path(eval_file, (".jsonl",))
     safe_gguf_path = _validate_path(gguf_path, (".gguf",)) if gguf_path is not None else None
@@ -243,8 +244,18 @@ async def run_eval(
         all_failures[ft_m.name] = ft_fail[:3]
 
     hosted = GeminiGroqClient()
+    if hosted_provider == "groq":
+        hosted.gemini_api_key = ""
+    elif hosted_provider == "gemini":
+        hosted.groq_api_key = ""
+
     if hosted.gemini_api_key or hosted.groq_api_key:
         h_preds: list[tuple[str, float, float, set[str], float, float]] = []
+        active_provider_label = (
+            f"gemini:{hosted.gemini_model}"
+            if hosted.gemini_api_key
+            else f"groq:{hosted.groq_model}"
+        )
         for idx, row in enumerate(rows):
             msgs = row["messages"]
             human_score = float(json.loads(msgs[2]["content"])["score"])
@@ -252,23 +263,32 @@ async def run_eval(
             if idx > 0 and hosted_delay_s > 0:
                 await asyncio.sleep(hosted_delay_s)
             try:
-                text, lat_ms, cost_usd = await _call_hosted_with_retry(
+                text, lat_ms, cost_usd, used_model = await _call_hosted_with_retry(
                     hosted,
                     msgs[0]["content"],
                     msgs[1]["content"],
                 )
+                active_provider_label = used_model
+                if (
+                    hosted_provider == "auto"
+                    and used_model.startswith("groq:")
+                    and hosted.gemini_api_key
+                ):
+                    # Skip failing Gemini primary once Groq fallback succeeds
+                    hosted.gemini_api_key = ""
             except Exception as exc:
                 text, lat_ms, cost_usd = f"ERROR: {exc}", 0.0, 0.0
             h_preds.append((text, human_score, lat_ms, valid_ids, cost_usd, float(idx)))
             if (idx + 1) % 10 == 0 or (idx + 1) == len(rows):
-                print(f"[Hosted ({hosted.gemini_model})] evaluated {idx + 1}/{len(rows)}")
-        h_m, h_fail = _score_predictions(f"Hosted ({hosted.gemini_model})", h_preds)
+                print(f"[Hosted ({active_provider_label})] evaluated {idx + 1}/{len(rows)}")
+        h_m, h_fail = _score_predictions(f"Hosted ({active_provider_label})", h_preds)
         results_table.append(h_m)
         all_failures[h_m.name] = h_fail[:3]
 
     if not results_table:
         print(
-            "No model supplied; pass --base-hf, --finetuned-hf, --gguf, or set GEMINI_API_KEY."
+            "No model supplied; pass --base-hf, --finetuned-hf, --gguf, "
+            "or set GEMINI_API_KEY / GROQ_API_KEY."
         )
         return
 
@@ -312,6 +332,11 @@ def main() -> None:
     parser.add_argument("--finetuned-hf", type=str, default=None)
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--hosted-delay", type=float, default=4.5)
+    parser.add_argument(
+        "--hosted-provider",
+        choices=["auto", "gemini", "groq"],
+        default="auto",
+    )
     args = parser.parse_args()
     asyncio.run(
         run_eval(
@@ -321,6 +346,7 @@ def main() -> None:
             args.finetuned_hf,
             args.output,
             args.hosted_delay,
+            args.hosted_provider,
         )
     )
 
