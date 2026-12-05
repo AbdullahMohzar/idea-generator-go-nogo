@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+import asyncio
 import json
+import sys
+import types
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
 from services.scorer.src.main import create_app
 from services.scorer.src.rubrics import load_rubrics
-from services.scorer.src.scorer import RubricScorerService
+from services.scorer.src.scorer import LlamaCppBackend, RubricScorerService
 from shared.schemas.scoring import DimensionName, EvidenceItem, ScoreRequest
 
 
@@ -142,3 +146,87 @@ def test_scorer_retry_fallback_and_abstention() -> None:
         assert r3.json()["confidence"] == 0.0
         assert r3.json()["evidence_ids"] == []
         assert "scorer_fallbacks_total" in c2.get("/metrics").text
+
+
+def test_llamacpp_backend_serializes_concurrent_calls(
+    tmp_path: Path, monkeypatch: object
+) -> None:
+    gguf_file = tmp_path / "scorer-qwen25-1.5b-q4_k_m.gguf"
+    gguf_file.write_bytes(b"GGUF")
+
+    in_flight = 0
+    max_in_flight = 0
+    seen_threads: list[int] = []
+
+    class FakeLlama:
+        def __init__(
+            self,
+            *,
+            model_path: str,
+            n_ctx: int,
+            n_threads: int,
+            n_threads_batch: int,
+            verbose: bool,
+        ) -> None:
+            seen_threads.append(n_threads)
+            assert n_threads_batch == n_threads
+            assert n_ctx == 1024
+            assert verbose is False
+
+        def create_chat_completion(self, **kwargs: object) -> dict[str, object]:
+            nonlocal in_flight, max_in_flight
+            import time
+
+            in_flight += 1
+            max_in_flight = max(max_in_flight, in_flight)
+            time.sleep(0.02)
+            in_flight -= 1
+            return {
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "score": 4.0,
+                                    "confidence": 0.9,
+                                    "evidence_ids": ["card_1#c0"],
+                                    "reason": "Mocked GGUF output.",
+                                }
+                            )
+                        }
+                    }
+                ]
+            }
+
+    fake_mod = types.ModuleType("llama_cpp")
+    fake_mod.Llama = FakeLlama  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "llama_cpp", fake_mod)  # type: ignore[attr-defined]
+    monkeypatch.setenv("SCORER_N_THREADS", "6")  # type: ignore[attr-defined]
+    monkeypatch.setenv("SCORER_MODEL_PATH", str(gguf_file))  # type: ignore[attr-defined]
+
+    rubrics = load_rubrics()
+    svc = RubricScorerService(rubrics)
+    assert isinstance(svc._primary, LlamaCppBackend)
+    assert svc.active_model_name == "scorer-lora-gguf:scorer-qwen25-1.5b-q4_k_m.gguf"
+
+    app = create_app(svc)
+    with TestClient(app) as client:
+        ready = client.get("/ready")
+        assert ready.status_code == 200
+        assert ready.json()["active_model"] == "scorer-lora-gguf:scorer-qwen25-1.5b-q4_k_m.gguf"
+
+    async def _run_concurrent() -> list[tuple[str, str]]:
+        assert svc._primary is not None
+        return list(
+            await asyncio.gather(
+                svc._primary.complete("sys", "u1"),
+                svc._primary.complete("sys", "u2"),
+                svc._primary.complete("sys", "u3"),
+            )
+        )
+
+    results = asyncio.run(_run_concurrent())
+    assert len(results) == 3
+    assert max_in_flight == 1
+    assert seen_threads == [6]
+    assert all(m == "scorer-lora-gguf:scorer-qwen25-1.5b-q4_k_m.gguf" for _, m in results)
