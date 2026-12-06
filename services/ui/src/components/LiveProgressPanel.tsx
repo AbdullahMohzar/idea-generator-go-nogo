@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Activity, CheckCircle2, Zap } from "lucide-react";
+import { fadeUpItem, staggerContainer } from "../motion/variants";
 import type { RunEvent } from "../types/api";
 
 interface Props {
@@ -28,18 +29,21 @@ export function LiveProgressPanel({
   return (
     <motion.div
       className="card"
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
     >
-      <div className="row-between" style={{ marginBottom: 12 }}>
-        <div className="row-gap">
-          <Activity size={17} aria-hidden="true" />
-          <h3 style={{ margin: 0 }}>Live Agent Progress (U3)</h3>
+      <div className="row-between" style={{ marginBottom: 14 }}>
+        <div>
+          <div className="eyebrow">SSE Real-Time Execution</div>
+          <div className="row-gap">
+            <Activity size={17} aria-hidden="true" />
+            <h3 style={{ margin: 0 }}>Live Agent Progress (U3)</h3>
+          </div>
         </div>
         <div className="row-gap">
-          <span className="badge badge-cache">Tokens: {tokensTotal}</span>
-          <span className="badge badge-cache">Spend: ${totalCostUsd.toFixed(4)}</span>
+          <span className="badge badge-cache mono-num">Tokens: {tokensTotal}</span>
+          <span className="badge badge-cache mono-num">Spend: ${totalCostUsd.toFixed(4)}</span>
         </div>
       </div>
 
@@ -55,15 +59,18 @@ export function LiveProgressPanel({
         })}
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      <motion.div
+        style={{ display: "flex", flexDirection: "column", gap: 6 }}
+        variants={staggerContainer}
+        initial="hidden"
+        animate="visible"
+      >
         {events.map((ev, seq) => (
           <motion.div
             key={`${ev.step}-${ev.agent}-${ev.ts ?? seq}`}
             className="card-subtle row-between"
-            style={{ padding: "8px 12px", fontSize: "0.86rem" }}
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.2 }}
+            style={{ padding: "9px 13px", fontSize: "0.86rem" }}
+            variants={fadeUpItem}
           >
             <div>
               <strong>{ev.agent}</strong> · <code>{ev.step}</code> — {ev.message}
@@ -75,11 +82,11 @@ export function LiveProgressPanel({
                   <span>CACHE HIT</span>
                 </span>
               )}
-              <span className="muted">${ev.cost_usd.toFixed(4)}</span>
+              <span className="muted mono-num">${ev.cost_usd.toFixed(4)}</span>
             </div>
           </motion.div>
         ))}
-      </div>
+      </motion.div>
     </motion.div>
   );
 }

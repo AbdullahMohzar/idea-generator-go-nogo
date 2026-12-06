@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { HistoryCompareView } from "../components/HistoryCompareView";
+import { Navbar } from "../components/Navbar";
 import { ProfileView } from "../components/ProfileView";
 import { ThemeSwitcher } from "../components/ThemeSwitcher";
 import { ValidateView } from "../components/ValidateView";
@@ -298,5 +299,34 @@ describe("M1 Web UI Component Tests", () => {
     render(<VerdictCard verdict={makeVerdict()} />);
     expect(screen.getByTestId("score-ring")).toBeInTheDocument();
     expect(screen.getByTestId("radar-chart")).toBeInTheDocument();
+  });
+
+  it("renders Navbar links, user badge, and triggers tab change and sign out", async () => {
+    const user = userEvent.setup();
+    const onSelectTab = vi.fn();
+    const onSignOut = vi.fn();
+    render(
+      <ThemeProvider>
+        <Navbar
+          isAuthenticated={true}
+          userEmail="student@nu.edu.pk"
+          activeTab="discover"
+          onSelectTab={onSelectTab}
+          onSignOut={onSignOut}
+        />
+      </ThemeProvider>
+    );
+
+    expect(screen.getByText(/IdeaGate/)).toBeInTheDocument();
+    for (const label of ["Discover", "Validate", "Profile", "History", "AgenticOps"]) {
+      expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
+    }
+    expect(screen.getByText("student@nu.edu.pk")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "AgenticOps" }));
+    expect(onSelectTab).toHaveBeenCalledWith("agentops");
+
+    await user.click(screen.getByRole("button", { name: "Sign Out" }));
+    expect(onSignOut).toHaveBeenCalledTimes(1);
   });
 });
