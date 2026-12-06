@@ -632,6 +632,31 @@
   Although QLoRA fine-tuning cut MAE by <strong>66.3%</strong> (<code>0.900 &rarr; 0.303</code>) and boosted real evidence citation from <code>86.7%</code> (and Hosted <code>63.3%</code>) to <strong>100.0%</strong>, on three held-out <code>differentiation</code> examples with <code>gap_evidence_count = 0</code> (<strong>index #21:</strong> human <code>3.0</code> vs. predicted <code>0.8</code>, clone sim <code>0.0</code>; <strong>index #23:</strong> human <code>2.0</code> vs. <code>0.5</code>, clone sim <code>0.50</code>; <strong>index #26:</strong> human <code>2.5</code> vs. <code>0.5</code>, clone sim <code>0.29</code>), the fine-tuned model collapsed predictions below <code>1.0</code>. Root cause: in the 288-row training set, zero extracted gap indicators correlated strongly with exact clones (score <code>0.5</code>), causing the 1.5B adapter to overfit on that single feature shortcut rather than weighing low/moderate clone similarity. Augmenting the training set with zero-gap partial-differentiation examples will eliminate this calibration dip.
 </div>
 
+<h3>End-to-End 30-Idea Live GGUF Pipeline Validation (<code>M6 &rarr; M9 &rarr; M10 Q4_K_M &rarr; M11</code>, Kaggle T4 GPU)</h3>
+<div class="grid-2">
+  <div class="card">
+    <strong>Table 5.3: Live GGUF End-to-End Confusion Matrix (<code>docs/eval_30_gguf_results.json</code>)</strong>
+    <table>
+      <thead><tr><th>Human \ Pred (<code>v1</code> / <code>v2</code>)</th><th class="num">GO</th><th class="num">PIVOT</th><th class="num">NO-GO</th><th class="num">INSUFF</th></tr></thead>
+      <tbody>
+        <tr><td>GO (8)</td><td class="num"><strong>8 / 7</strong></td><td class="num">0 / 1</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>PIVOT (9)</td><td class="num">6</td><td class="num"><strong>3</strong></td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>NO-GO (10)</td><td class="num">3</td><td class="num">2</td><td class="num"><strong>5</strong></td><td class="num">0</td></tr>
+        <tr><td>INSUFF (3)</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num"><strong>3</strong></td></tr>
+      </tbody>
+    </table>
+    <p style="margin:2px 0 0;font-size:7.3pt;"><strong>Runtime:</strong> <code>145.48 s</code> (T4 GPU, <code>n_ctx=2048</code>) &bull; <strong>Live GGUF:</strong> <strong>172/180 (95.6%)</strong> dims &bull; <strong>M10 Fallbacks:</strong> <code>8</code> &bull; <strong>Agreement:</strong> <code>19/30 (63.3%)</code> <code>v1</code>, <code>18/30 (60.0%)</code> <code>v2</code>.</p>
+  </div>
+  <div class="card">
+    <strong>End-to-End Audit &amp; Root-Cause Findings</strong>
+    <ul style="margin:2px 0 0;font-size:7.4pt;">
+      <li><strong>100% Gate &amp; Clear-GO Reliability:</strong> Matched <strong>8/8</strong> clear <code>GO</code> (<code>v1</code>), <strong>3/3</strong> <code>INSUFFICIENT_EVIDENCE</code> (<code>eval_idea_18–20</code>), and <strong>5/5</strong> hard-gate <code>NO-GO</code>s (duplicate <code>07</code>, feasibility <code>08/12</code>, risk <code>09/11</code>).</li>
+      <li><strong>M10 Guardrail Verified Live:</strong> Single retry recovered 5 transient schema/JSON errors (<code>eval_idea_15–18</code>), while 8 persistent 4-bit chunk-ID typos (<code>#slide_16</code>, <code>#cc</code>) were rejected and fell back safely without reaching M11.</li>
+      <li><strong>Soft False-GO Diagnosis (<code>eval_idea_21, 23, 24</code>):</strong> Academic-integrity/commodity ideas (<em>Past-Paper Aggregator</em>, <em>AI Homework Rewriter</em>, <em>RSS Reader</em>) had <code>0</code> regex risk flags and <code>0</code> direct competitors in our startup/devtools KB, inflating M9 features above <code>T_go</code>.</li>
+    </ul>
+  </div>
+</div>
+
 <!-- ==================== SECTION 6 ==================== -->
 <h2>6. AgenticOps (<code>M13</code>) &amp; Guardrail Verification (<code>M12</code>)</h2>
 <p>
@@ -725,7 +750,7 @@
     <ul>
       <li><strong>Single-Node Local Cluster:</strong> <code>kind</code> demonstrates stateless HA (2 gateway/verdict replicas + HPA), not multi-node or multi-AZ storage failover.</li>
       <li><strong>CPU Inference Latency:</strong> Q4_K_M runs ~38–47 s warm per rubric call on a 4-core laptop CPU (~3.9 min for Discover); short DB sessions prevent idle timeouts.</li>
-      <li><strong>Differentiation Feature Shortcut:</strong> Fine-tuned adapter under-scores <code>gap_evidence_count=0</code> non-clones (&sect;5 failure case).</li>
+      <li><strong>Differentiation Feature Shortcut &amp; M9 Coverage:</strong> Fine-tuned adapter under-scores <code>gap_evidence_count=0</code> non-clones (&sect;5), while M9 regex features omit academic-integrity risks and consumer-app competitors (3 soft False-GOs in live 30-idea GGUF run).</li>
       <li><strong>External Scrape Fragility:</strong> Live <code>scout-yc</code> CronJob depends on upstream HTML/API changes vs. pinned JSONL snapshot stability.</li>
     </ul>
   </div>
@@ -733,7 +758,7 @@
     <h3>Next Steps</h3>
     <ul>
       <li>Schedule <code>deployment/scorer</code> on a GPU node pool (T4/L4) with vLLM/CUDA llama.cpp to cut scoring latency ~10&times;.</li>
-      <li>Expand <code>jobs/finetune/build_dataset.py</code> with balanced zero-gap moderate-differentiation examples and re-export LoRA v2.</li>
+      <li>Expand <code>jobs/finetune/build_dataset.py</code> with zero-gap moderate-differentiation examples (LoRA v2) and add academic-integrity/commodity detectors in <code>M9</code>.</li>
       <li>Sync live CronJob ingested cards directly into Qdrant collections via background worker rather than snapshot rebuilds.</li>
       <li>Replace K8s static <code>Secrets</code> YAML with External Secrets Operator / HashiCorp Vault and full Prometheus + Alertmanager rules.</li>
     </ul>
