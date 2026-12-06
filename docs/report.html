@@ -4,173 +4,883 @@
 <meta charset="utf-8" />
 <title>CS4032 Semester Project Report — Idea Generator with Go / No-Go</title>
 <style>
-  @page { size: A4; margin: 11mm 12mm; }
-  * { box-sizing: border-box; }
-  body { font-family: "Segoe UI", Arial, sans-serif; color: #111827; font-size: 9.2pt; line-height: 1.36; margin: 0; }
-  h1 { font-size: 15.5pt; margin: 0 0 3px; color: #0f172a; }
-  h2 { font-size: 11.2pt; margin: 10px 0 4px; padding-bottom: 2px; border-bottom: 1.5px solid #1e3a8a; color: #1e3a8a; page-break-after: avoid; }
-  h3 { font-size: 9.8pt; margin: 7px 0 2px; color: #0f172a; page-break-after: avoid; }
-  p, ul { margin: 3px 0 5px; }
-  ul { padding-left: 16px; }
-  table { width: 100%; border-collapse: collapse; margin: 4px 0 7px; font-size: 8.3pt; page-break-inside: avoid; }
-  th, td { border: 1px solid #cbd5e1; padding: 3px 5px; text-align: left; vertical-align: top; }
-  th { background: #eff6ff; font-weight: 600; color: #0f172a; }
-  .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .header-box { border: 1px solid #cbd5e1; background: #f8fafc; padding: 8px 10px; border-radius: 4px; margin-bottom: 8px; }
-  .meta { font-size: 8.5pt; color: #334155; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .card { border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px 8px; background: #ffffff; }
-  pre, code { font-family: Consolas, monospace; font-size: 8pt; background: #f1f5f9; border-radius: 3px; }
-  pre { padding: 5px 7px; margin: 4px 0; white-space: pre-wrap; border: 1px solid #e2e8f0; }
-  code { padding: 0 3px; }
-  .diagram-wrap { text-align: center; margin: 4px 0 6px; page-break-inside: avoid; }
+  @page {
+    size: A4 portrait;
+    margin: 10mm 11mm 11mm 11mm;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body {
+    font-family: "Segoe UI", "Inter", Arial, sans-serif;
+    color: #0f172a;
+    font-size: 8.4pt;
+    line-height: 1.34;
+    margin: 0;
+    background: #ffffff;
+  }
+
+  /* Headings & Section Chrome */
+  .report-banner {
+    border: 1px solid #cbd5e1;
+    border-top: 4px solid #1e3a8a;
+    background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+    padding: 8px 11px;
+    border-radius: 5px;
+    margin-bottom: 7px;
+  }
+  .banner-eyebrow {
+    font-size: 7.2pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #1d4ed8;
+    margin-bottom: 2px;
+  }
+  h1 {
+    font-size: 14.5pt;
+    margin: 0 0 3px;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+  }
+  .meta-line {
+    font-size: 7.9pt;
+    color: #334155;
+    line-height: 1.4;
+  }
+
+  h2 {
+    font-size: 10.4pt;
+    margin: 9px 0 4px;
+    padding: 2px 0 2px 6px;
+    border-left: 3.5px solid #1e3a8a;
+    border-bottom: 1px solid #cbd5e1;
+    color: #0f172a;
+    background: #f8fafc;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 9.0pt;
+    margin: 6px 0 3px;
+    color: #1e3a8a;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  p { margin: 2.5px 0 4px; }
+  ul, ol { margin: 2px 0 4.5px; padding-left: 15px; }
+  li { margin-bottom: 1.5px; }
+
+  /* KPI Strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+    margin: 0 0 7px;
+    break-inside: avoid;
+  }
+  .kpi-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 4px 6px;
+    background: #ffffff;
+    text-align: center;
+  }
+  .kpi-val {
+    font-size: 10.6pt;
+    font-weight: 700;
+    color: #1e3a8a;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-lbl {
+    font-size: 6.9pt;
+    color: #475569;
+    line-height: 1.2;
+  }
+
+  /* Layout Grids & Cards */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    align-items: start;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 7px;
+    align-items: start;
+  }
+  .card {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 5px 7px;
+    background: #ffffff;
+    break-inside: avoid;
+  }
+  .callout {
+    border: 1px solid #bfdbfe;
+    border-left: 3.5px solid #1d4ed8;
+    background: #eff6ff;
+    border-radius: 4px;
+    padding: 5px 8px;
+    margin: 4px 0 6px;
+    break-inside: avoid;
+  }
+  .callout-warn {
+    border: 1px solid #fde68a;
+    border-left: 3.5px solid #b45309;
+    background: #fffbeb;
+    border-radius: 4px;
+    padding: 5px 8px;
+    margin: 4px 0 6px;
+    break-inside: avoid;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 3px 0 6px;
+    font-size: 7.5pt;
+    break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 2.3px 4.2px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #eff6ff;
+    color: #0f172a;
+    font-weight: 700;
+  }
+  tbody tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .center { text-align: center; }
+
+  /* Code & Badges */
+  code {
+    font-family: Consolas, "JetBrains Mono", monospace;
+    font-size: 7.25pt;
+    background: #f1f5f9;
+    padding: 0 2.5px;
+    border-radius: 2px;
+    color: #0f172a;
+  }
+  .badge {
+    display: inline-block;
+    padding: 0.5px 4px;
+    border-radius: 3px;
+    font-size: 6.9pt;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .b-go { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .b-pivot { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+  .b-nogo { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+  .b-info { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+
+  /* Diagrams */
+  .diagram-wrap {
+    text-align: center;
+    margin: 4px 0 6px;
+    break-inside: avoid;
+  }
+  .fig-cap {
+    font-size: 7.4pt;
+    color: #334155;
+    margin-top: 2px;
+    font-style: italic;
+  }
+
+  /* Appendix A — Screenshots */
+  .appendix-start {
+    page-break-before: always;
+    break-before: page;
+  }
+  .appendix-banner {
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #1e3a8a;
+    background: #f8fafc;
+    padding: 6px 10px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .shot-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  figure.shot {
+    margin: 0 0 8px;
+    padding: 5px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #ffffff;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .shot-grid figure.shot {
+    margin: 0;
+  }
+  figure.shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 92mm;
+    object-fit: contain;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 2px;
+  }
+  .shot-grid figure.shot img {
+    max-height: 78mm;
+  }
+  figure.shot.solo img {
+    max-height: 112mm;
+  }
+  figure.shot figcaption {
+    margin-top: 4px;
+    font-size: 7.5pt;
+    color: #1e293b;
+    line-height: 1.3;
+  }
 </style>
 </head>
 <body>
 
-<div class="header-box">
-  <h1>CS4032 Software Construction &amp; Development — Idea Generator with Go / No-Go</h1>
-  <div class="meta">
+<!-- ==================== HEADER & KPI SUMMARY ==================== -->
+<div class="report-banner">
+  <div class="banner-eyebrow">National University of Computer and Emerging Sciences (FAST-NUCES) &bull; CS4032 Software Construction &amp; Development</div>
+  <h1>Idea Generator with Go / No-Go — Technical Project Report</h1>
+  <div class="meta-line">
     <strong>Team:</strong> Abdullah Mohzar (24i-3124) &amp; Sarim Saeed (24i-3069) &nbsp;|&nbsp;
-    <strong>Repository:</strong> <code>github.com/AbdullahMohzar/idea-generator-go-nogo</code> &nbsp;|&nbsp;
-    <strong>Target:</strong> Kubernetes (<code>kind</code> + Calico CNI)
+    <strong>Repository:</strong> <code>https://github.com/AbdullahMohzar/idea-generator-go-nogo</code> &nbsp;|&nbsp;
+    <strong>Deployment:</strong> Kubernetes (<code>kind</code> v1.31.2 + Calico v3.29.1)
   </div>
 </div>
 
-<h2>1. Summary &amp; Architectural Changes</h2>
-<p>
-We designed, built, tested, and deployed end to end an interactive multi-agent software &amp; startup project selector that satisfies all <strong>14 modules (M1–M14)</strong> and all <strong>10 user flows (U1–U10)</strong>. Students maintain a skill/time/compute/goal profile and either <strong>Discover</strong> gap-backed ideas or <strong>Validate</strong> an existing idea to receive an explainable, deterministic <strong>GO / PIVOT / NO-GO / INSUFFICIENT_EVIDENCE</strong> verdict backed by cited evidence IDs, sensitivity stability checks, challenger verification, and incremental <em>What-If v2</em> simulations.
-</p>
-<ul>
-  <li><strong>Changes from Reference Architecture:</strong> (1) Implemented hosted Gemini API primary + Groq fallback across <code>M8</code> and <code>M10</code> alongside live <code>llama-cpp-python</code> Q4_K_M GGUF serving in <code>M10</code> on Kubernetes CPU (mounted read-only from <code>model-pvc</code> and published on GitHub Releases <code>v1.0-scorer-gguf</code> so pods operate with zero outbound internet under Calico <code>default-deny-egress</code>, reserving fallback for missing/invalid GGUF artifacts); (2) separated <code>M1 Web UI</code> (unprivileged Nginx container with Three.js 3D backdrop, 4 switchable themes, Framer Motion visuals, and runtime <code>/config.js</code>) and <code>M1 API Gateway</code> (FastAPI + Alembic + Redis) into two dedicated containers rather than one monolith, enforcing network isolation; (3) migrated all 14 PostgreSQL tables from Guide Fig. 1 (actively reading/writing 6 app tables while M6/M7/M13 serve hybrid retrieval and append-only JSONL traces from <code>data/snapshot_cards.jsonl.gz</code>, 1,782 cards, alongside the Qdrant StatefulSet reserved for external vector storage).</li>
-</ul>
+<div class="kpi-strip">
+  <div class="kpi-box"><div class="kpi-val">14 / 14</div><div class="kpi-lbl">Modules Deployed (M1–M14)</div></div>
+  <div class="kpi-box"><div class="kpi-val">1,782</div><div class="kpi-lbl">Deduplicated KB Cards (3 Sources)</div></div>
+  <div class="kpi-box"><div class="kpi-val">1.000</div><div class="kpi-lbl">Hybrid Recall@5 &amp; MRR (25 Queries)</div></div>
+  <div class="kpi-box"><div class="kpi-val">0.303</div><div class="kpi-lbl">Fine-Tuned MAE (100% Real EvIDs)</div></div>
+  <div class="kpi-box"><div class="kpi-val">90.0%</div><div class="kpi-lbl">Tuned Verdict Agreement (0% False-GO)</div></div>
+  <div class="kpi-box"><div class="kpi-val">5 Policies</div><div class="kpi-lbl">Calico Default-Deny Isolation</div></div>
+</div>
 
-<h2>2. Modules &amp; High-Level Architecture</h2>
+<!-- ==================== SECTION 1 ==================== -->
+<h2>1. Summary, User Capabilities &amp; Changes from Reference Architecture</h2>
+<p>
+  <strong>Idea Generator with Go / No-Go</strong> (<em>IdeaGate</em>) is an end-to-end containerized multi-agent decision-support system for selecting software and startup projects. Students maintain a constraint profile (technical skills, weekly hours, weeks available, team size, compute tier, and goal: <code>startup</code>, <code>portfolio</code>, or <code>course_project</code>) and run two stateful workflows: <strong>(1) Discover</strong>, which selects active market niches/gaps and runs a bounded multi-agent debate (Ideator, Gap Analyst, Skeptic, Critic) before validating survivors; and <strong>(2) Validate</strong>, which retrieves hybrid RAG evidence, runs 4 rubric-locked validators backed by a Kaggle-tuned <code>Qwen2.5-1.5B</code> GGUF model, enforces 4 deterministic hard gates in Python code (<code>M11</code>), computes confidence abstention and 14-run sensitivity stability, and produces actionable <em>What-If v2</em> recommendations. Every step emits structured telemetry to <code>M13 AgenticOps</code>, and all workloads run on a hardened <code>kind</code> + Calico Kubernetes cluster delivered via GitHub Actions and Jenkins.
+</p>
+
+<table>
+  <thead>
+    <tr><th style="width:21%;">Area</th><th style="width:41%;">Change from Reference Architecture</th><th style="width:38%;">Engineering Justification &amp; Impact</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>M10 Local CPU GGUF + Fallback</strong></td>
+      <td>Paired live <code>llama-cpp-python</code> Q4_K_M GGUF CPU inference (<code>model-pvc</code> seeded from GitHub Release <code>v1.0-scorer-gguf</code>) with a Gemini &rarr; Groq hosted fallback across M8/M10.</td>
+      <td>Enables air-gapped rubric scoring inside Calico <code>default-deny-egress</code> with $0.00/score cost and zero rate-limit failures, falling back only if schema validation fails twice.</td>
+    </tr>
+    <tr>
+      <td><strong>Decoupled M1 Web UI &amp; Gateway</strong></td>
+      <td>Split M1 into unprivileged <code>nginx-unprivileged</code> SPA (<code>services/ui</code>, port 8080, runtime <code>/config.js</code>) and FastAPI API Gateway (<code>services/gateway</code>, port 8000, HPA 2–5).</td>
+      <td>Enforces Calico policy <code>allow-ui-to-gateway-only</code>, lets Ingress serve static assets independently of API autoscaling, and avoids build-time URL baking.</td>
+    </tr>
+    <tr>
+      <td><strong>M2/M6/M13 Storage Split</strong></td>
+      <td>Migrated all 14 PostgreSQL schemas via Alembic (6 active app tables in M2), while M6/M7 read pre-embedded <code>snapshot_cards.jsonl.gz</code> alongside Qdrant StatefulSet and M13 writes append-only JSONL traces on <code>traces-pvc</code>.</td>
+      <td>Eliminates cross-service DB coupling, guarantees repeatable offline CI/retrieval tests without external API downtime, and cleanly fits local cluster memory budgets.</td>
+    </tr>
+    <tr>
+      <td><strong>M14 Local Registry &amp; Probes</strong></td>
+      <td>Built local Docker registry (<code>localhost:5001</code>) networked into <code>kind</code> + Calico CNI with SHA-pinned images, <code>/health</code> &amp; <code>/ready</code> probes, and Jenkins 2-min SCM polling.</td>
+      <td>Bypasses NAT/webhook limits on developer workstations while preserving strict PR rules, Trivy scans, NetworkPolicy enforcement, and automated rollback proofs.</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr><th style="width:5%;">ID</th><th style="width:23%;">User Capability (Spec U1–U10)</th><th style="width:27%;">UI &amp; Gateway Endpoint(s)</th><th style="width:16%;">Modules</th><th style="width:29%;">Verified Deliverable &amp; Acceptance State</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>U1</strong></td><td>Sign up, sign in &amp; editable profile</td><td>Auth / Profile tab; <code>POST /auth/*</code>, <code>GET/PUT /profile</code></td><td>M1, M2</td><td>JWT auth, Postgres persistence, Redis <code>X-Cache: MISS/HIT</code> badge, versioned constraints.</td></tr>
+    <tr><td><strong>U2</strong></td><td>Discover ideas in a niche</td><td>Discover tab; <code>POST /discover</code></td><td>M1, M3, M6–M11</td><td>Ranked candidates with verdicts, gap rationale, and collapsible VerdictCards.</td></tr>
+    <tr><td><strong>U3</strong></td><td>Watch agents execute live</td><td>Live Progress panel; <code>GET /runs/{id}/events</code> (SSE)</td><td>M1, M3, M13</td><td>Real-time step timeline showing agent, tool, tokens, spend, and cache-hit badges.</td></tr>
+    <tr><td><strong>U4</strong></td><td>Approve/decline deep search</td><td>Validate prompt; <code>POST /runs/{id}/approve</code></td><td>M1, M3, M12</td><td>States projected cost (e.g., <code>$0.0600</code> for 20 vs. 15 pages) and pauses for approval.</td></tr>
+    <tr><td><strong>U5</strong></td><td>Validate + clarifying question</td><td>Validate tab; <code>POST /validate</code>, <code>/runs/{id}/answer</code></td><td>M1, M3, M9–M12</td><td>Pauses on vague specs (&ldquo;DevTool Helper&rdquo;), accepts user clarification, resumes to verdict.</td></tr>
+    <tr><td><strong>U6</strong></td><td>Inspect full Verdict Card</td><td><code>VerdictCard</code> (ScoreRing + 6-axis RadarChart)</td><td>M1, M9–M11</td><td>Displays verdict, 4 hard gates, 6 dimension bars, weights, clickable <code>evidence_ids</code>, stability.</td></tr>
+    <tr><td><strong>U7</strong></td><td>Apply &ldquo;What Would Make GO?&rdquo;</td><td>Actionable Simulation; <code>POST /ideas/{id}/whatif</code></td><td>M1, M2, M3, M11</td><td>Simulates minimal dimension bump, persists <code>Version 2+</code> to Postgres, re-renders card.</td></tr>
+    <tr><td><strong>U8</strong></td><td>Challenge an evidence claim</td><td>Dimension Challenge bar; <code>POST /ideas/{id}/challenge</code></td><td>M1, M8, M11, M12</td><td>Critic verifies claim against M6 evidence; supported objections apply <code>-0.5</code> score / <code>-0.1</code> conf.</td></tr>
+    <tr><td><strong>U9</strong></td><td>History, versions &amp; 2-idea compare</td><td>History tab; <code>GET /ideas*</code>, <code>GET /compare</code></td><td>M1, M2</td><td>Version audit trail with text SHA hashes + dual-polygon RadarChart and delta table.</td></tr>
+    <tr><td><strong>U10</strong></td><td>Abstain on insufficient evidence</td><td><code>INSUFFICIENT_EVIDENCE</code> amber banner</td><td>M6, M9, M11</td><td>Triggered cleanly on niche queries with &lt;2 platforms or confidence &lt;0.5 without guessing.</td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== SECTION 2 ==================== -->
+<h2>2. Modules Inventory &amp; High-Level Architecture</h2>
+
 <div class="diagram-wrap">
-<svg width="100%" viewBox="0 0 760 215" role="img" aria-label="System Architecture Diagram for Modules M1 to M14" xmlns="http://www.w3.org/2000/svg" style="max-width:740px;border:1px solid #cbd5e1;border-radius:4px;background:#f8fafc;">
-  <title>System Architecture Diagram for Modules M1 to M14</title>
-  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/></marker></defs>
-  <rect x="12" y="14" width="105" height="36" rx="4" fill="#dbeafe" stroke="#1d4ed8"/><text x="64" y="30" text-anchor="middle" font-size="9" font-weight="bold">M1 Web UI</text><text x="64" y="42" text-anchor="middle" font-size="7.5">Nginx non-root + /config.js</text>
-  <rect x="145" y="14" width="120" height="36" rx="4" fill="#dbeafe" stroke="#1d4ed8"/><text x="205" y="30" text-anchor="middle" font-size="9" font-weight="bold">M1/M2 API Gateway</text><text x="205" y="42" text-anchor="middle" font-size="7.5">FastAPI, Auth, Rate Limit, HPA</text>
-  <rect x="295" y="14" width="125" height="36" rx="4" fill="#e0e7ff" stroke="#4338ca"/><text x="357" y="30" text-anchor="middle" font-size="9" font-weight="bold">M3 Orchestrator</text><text x="357" y="42" text-anchor="middle" font-size="7.5">Discover/Validate FSM + SSE</text>
-  <rect x="450" y="14" width="130" height="36" rx="4" fill="#dcfce7" stroke="#15803d"/><text x="515" y="30" text-anchor="middle" font-size="9" font-weight="bold">M11 Verdict Engine</text><text x="515" y="42" text-anchor="middle" font-size="7.5">Deterministic Gates &amp; What-If</text>
-  <rect x="610" y="14" width="138" height="36" rx="4" fill="#fef3c7" stroke="#b45309"/><text x="679" y="30" text-anchor="middle" font-size="9" font-weight="bold">M12 Critic &amp; Guardrails</text><text x="679" y="42" text-anchor="middle" font-size="7.5">Input Rail, Claims, Budgets</text>
+  <svg width="100%" viewBox="0 0 760 220" role="img" aria-label="High-level system architecture for modules M1 through M14" xmlns="http://www.w3.org/2000/svg" style="max-width:740px;border:1px solid #cbd5e1;border-radius:4px;background:#f8fafc;">
+    <defs><marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/></marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/></marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/></marker></defs>
+    <rect x="8" y="8" width="744" height="170" rx="5" fill="none" stroke="#94a3b8" stroke-dasharray="5,3"/>
+    <text x="16" y="20" font-size="7.5" font-weight="bold" fill="#475569">Kubernetes Namespace: idea-validator (Calico default-deny-egress; UI -&gt; Gateway only; Internet egress strictly restricted to app=tool-layer)</text>
 
-  <rect x="145" y="72" width="120" height="36" rx="4" fill="#f1f5f9" stroke="#475569"/><text x="205" y="88" text-anchor="middle" font-size="9" font-weight="bold">Postgres + Redis</text><text x="205" y="100" text-anchor="middle" font-size="7.5">14 Tables (Alembic) + X-Cache</text>
-  <rect x="295" y="72" width="125" height="36" rx="4" fill="#fae8ff" stroke="#86198f"/><text x="357" y="88" text-anchor="middle" font-size="9" font-weight="bold">M8 Ideation Debate</text><text x="357" y="100" text-anchor="middle" font-size="7.5">Ideator + Gap + Skeptic (&lt;=3)</text>
-  <rect x="450" y="72" width="130" height="36" rx="4" fill="#fae8ff" stroke="#86198f"/><text x="515" y="88" text-anchor="middle" font-size="9" font-weight="bold">M9 4x Validators</text><text x="515" y="100" text-anchor="middle" font-size="7.5">Parallel Demand/Comp/Feas/Risk</text>
-  <rect x="610" y="72" width="138" height="36" rx="4" fill="#fae8ff" stroke="#86198f"/><text x="679" y="88" text-anchor="middle" font-size="9" font-weight="bold">M10 Scoring Model</text><text x="679" y="100" text-anchor="middle" font-size="7.5">QLoRA 1.5B + Retry/Fallback</text>
+    <rect x="16" y="28" width="102" height="36" rx="4" fill="#dbeafe" stroke="#1d4ed8"/><text x="67" y="43" text-anchor="middle" font-size="8.5" font-weight="bold">M1 Web UI</text><text x="67" y="55" text-anchor="middle" font-size="7">Nginx + React (:8080)</text>
+    <rect x="142" y="28" width="122" height="36" rx="4" fill="#dbeafe" stroke="#1d4ed8"/><text x="203" y="43" text-anchor="middle" font-size="8.5" font-weight="bold">M1/M2 Gateway</text><text x="203" y="55" text-anchor="middle" font-size="7">FastAPI, Auth, HPA 2–5</text>
+    <rect x="288" y="28" width="126" height="36" rx="4" fill="#e0e7ff" stroke="#4338ca"/><text x="351" y="43" text-anchor="middle" font-size="8.5" font-weight="bold">M3 Orchestrator</text><text x="351" y="55" text-anchor="middle" font-size="7">FSM + Retries + SSE</text>
+    <rect x="440" y="28" width="136" height="36" rx="4" fill="#dcfce7" stroke="#15803d"/><text x="508" y="43" text-anchor="middle" font-size="8.5" font-weight="bold">M11 Verdict Engine</text><text x="508" y="55" text-anchor="middle" font-size="7">Deterministic Rules (No LLM)</text>
+    <rect x="602" y="28" width="142" height="36" rx="4" fill="#fef3c7" stroke="#b45309"/><text x="673" y="43" text-anchor="middle" font-size="8.5" font-weight="bold">M12 Critic &amp; Guardrails</text><text x="673" y="55" text-anchor="middle" font-size="7">Input Rail, Claims, Budgets</text>
 
-  <rect x="12" y="130" width="135" height="36" rx="4" fill="#fee2e2" stroke="#b91c1c"/><text x="79" y="146" text-anchor="middle" font-size="9" font-weight="bold">M5 Tool Layer (Internet)</text><text x="79" y="158" text-anchor="middle" font-size="7.5">Allow-list, robots.txt, Sanitizer</text>
-  <rect x="175" y="130" width="125" height="36" rx="4" fill="#e0f2fe" stroke="#0369a1"/><text x="237" y="146" text-anchor="middle" font-size="9" font-weight="bold">M4 Scouts + CronJobs</text><text x="237" y="158" text-anchor="middle" font-size="7.5">HN, GitHub, YC Directory</text>
-  <rect x="328" y="130" width="150" height="36" rx="4" fill="#e0f2fe" stroke="#0369a1"/><text x="403" y="146" text-anchor="middle" font-size="9" font-weight="bold">M6 Hybrid KB + Qdrant</text><text x="403" y="158" text-anchor="middle" font-size="7.5">1,782 Cards, Dense+BM25+Rerank</text>
-  <rect x="506" y="130" width="115" height="36" rx="4" fill="#e0f2fe" stroke="#0369a1"/><text x="563" y="146" text-anchor="middle" font-size="9" font-weight="bold">M7 Niche Analyst</text><text x="563" y="158" text-anchor="middle" font-size="7.5">Slopes, Clusters, Gaps</text>
-  <rect x="640" y="130" width="108" height="36" rx="4" fill="#dcfce7" stroke="#15803d"/><text x="694" y="146" text-anchor="middle" font-size="9" font-weight="bold">M13 AgenticOps</text><text x="694" y="158" text-anchor="middle" font-size="7.5">Traces, Replay, Drift, Eval</text>
+    <rect x="16" y="78" width="102" height="36" rx="4" fill="#f1f5f9" stroke="#475569"/><text x="67" y="93" text-anchor="middle" font-size="8.5" font-weight="bold">Ingress + Config</text><text x="67" y="105" text-anchor="middle" font-size="7">4 ConfigMaps / Secrets</text>
+    <rect x="142" y="78" width="122" height="36" rx="4" fill="#f1f5f9" stroke="#475569"/><text x="203" y="93" text-anchor="middle" font-size="8.5" font-weight="bold">Postgres + Redis</text><text x="203" y="105" text-anchor="middle" font-size="7">14 Tables + X-Cache</text>
+    <rect x="288" y="78" width="126" height="36" rx="4" fill="#fae8ff" stroke="#86198f"/><text x="351" y="93" text-anchor="middle" font-size="8.5" font-weight="bold">M8 Ideation Debate</text><text x="351" y="105" text-anchor="middle" font-size="7">Ideator+Gap+Skeptic (&le;3)</text>
+    <rect x="440" y="78" width="136" height="36" rx="4" fill="#fae8ff" stroke="#86198f"/><text x="508" y="93" text-anchor="middle" font-size="8.5" font-weight="bold">M9 4x Validators</text><text x="508" y="105" text-anchor="middle" font-size="7">Parallel Rubric Scorers</text>
+    <rect x="602" y="78" width="142" height="36" rx="4" fill="#fae8ff" stroke="#86198f"/><text x="673" y="93" text-anchor="middle" font-size="8.5" font-weight="bold">M10 Scoring Server</text><text x="673" y="105" text-anchor="middle" font-size="7">Qwen2.5-1.5B Q4_K_M + Fallback</text>
 
-  <rect x="12" y="178" width="736" height="26" rx="4" fill="#e2e8f0" stroke="#475569"/><text x="380" y="194" text-anchor="middle" font-size="8.5" font-weight="bold">M14 Platform: Protected GitHub PRs | GitHub Actions (14 Trivy Scans) | Jenkins Delivery + Nightly Eval | kind + Calico NetworkPolicy</text>
+    <rect x="16" y="130" width="136" height="38" rx="4" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/><text x="84" y="146" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#991b1b">M5 Tool Layer (Egress)</text><text x="84" y="158" text-anchor="middle" font-size="7">Allowlist, robots.txt, Sanitizer</text>
+    <rect x="172" y="130" width="124" height="38" rx="4" fill="#e0f2fe" stroke="#0369a1"/><text x="234" y="146" text-anchor="middle" font-size="8.5" font-weight="bold">M4 Scouts + M6i Jobs</text><text x="234" y="158" text-anchor="middle" font-size="7">3 CronJobs (HN, GH, YC)</text>
+    <rect x="316" y="130" width="154" height="38" rx="4" fill="#e0f2fe" stroke="#0369a1"/><text x="393" y="146" text-anchor="middle" font-size="8.5" font-weight="bold">M6 Hybrid KB + Qdrant</text><text x="393" y="158" text-anchor="middle" font-size="7">1,782 Cards, RRF+Rerank</text>
+    <rect x="488" y="130" width="114" height="38" rx="4" fill="#e0f2fe" stroke="#0369a1"/><text x="545" y="146" text-anchor="middle" font-size="8.5" font-weight="bold">M7 Niche Analyst</text><text x="545" y="158" text-anchor="middle" font-size="7">Clusters, Slopes, Gaps</text>
+    <rect x="618" y="130" width="126" height="38" rx="4" fill="#dcfce7" stroke="#15803d"/><text x="681" y="146" text-anchor="middle" font-size="8.5" font-weight="bold">M13 AgenticOps</text><text x="681" y="158" text-anchor="middle" font-size="7">Traces, Replay, Drift, Eval</text>
 
-  <line x1="117" y1="32" x2="145" y2="32" stroke="#334155" marker-end="url(#arr)"/>
-  <line x1="265" y1="32" x2="295" y2="32" stroke="#334155" marker-end="url(#arr)"/>
-  <line x1="420" y1="32" x2="450" y2="32" stroke="#334155" marker-end="url(#arr)"/>
-  <line x1="580" y1="32" x2="610" y2="32" stroke="#334155" marker-end="url(#arr)"/>
-  <line x1="205" y1="50" x2="205" y2="72" stroke="#334155" marker-end="url(#arr)"/>
-  <line x1="357" y1="50" x2="357" y2="72" stroke="#334155" marker-end="url(#arr)"/>
-  <line x1="515" y1="50" x2="515" y2="72" stroke="#334155" marker-end="url(#arr)"/>
-  <line x1="580" y1="90" x2="610" y2="90" stroke="#334155" marker-end="url(#arr)"/>
-  <line x1="175" y1="148" x2="147" y2="148" stroke="#b91c1c" marker-end="url(#arr)"/>
-  <line x1="300" y1="148" x2="328" y2="148" stroke="#334155" marker-end="url(#arr)"/>
-  <line x1="478" y1="148" x2="506" y2="148" stroke="#334155" marker-end="url(#arr)"/>
-  <line x1="694" y1="108" x2="694" y2="130" stroke="#15803d" stroke-dasharray="3,2" marker-end="url(#arr)"/>
-</svg>
+    <rect x="8" y="186" width="744" height="26" rx="4" fill="#e2e8f0" stroke="#475569"/><text x="380" y="202" text-anchor="middle" font-size="8.2" font-weight="bold">M14 Platform: Protected GitHub main | GitHub Actions (14 Trivy Scans + Retrieval Gate) | Jenkins CI/CD + Nightly Eval | kind + Calico NetworkPolicy</text>
+
+    <line x1="118" y1="46" x2="142" y2="46" stroke="#334155" marker-end="url(#arr1)"/>
+    <line x1="264" y1="46" x2="288" y2="46" stroke="#334155" marker-end="url(#arr1)"/>
+    <line x1="414" y1="46" x2="440" y2="46" stroke="#334155" marker-end="url(#arr1)"/>
+    <line x1="576" y1="46" x2="602" y2="46" stroke="#334155" marker-end="url(#arr1)"/>
+    <line x1="203" y1="64" x2="203" y2="78" stroke="#334155" marker-end="url(#arr1)"/>
+    <line x1="351" y1="64" x2="351" y2="78" stroke="#334155" marker-end="url(#arr1)"/>
+    <line x1="508" y1="64" x2="508" y2="78" stroke="#334155" marker-end="url(#arr1)"/>
+    <line x1="576" y1="96" x2="602" y2="96" stroke="#334155" marker-end="url(#arr1)"/>
+    <line x1="172" y1="149" x2="152" y2="149" stroke="#b91c1c" marker-end="url(#arrR)"/>
+    <line x1="296" y1="149" x2="316" y2="149" stroke="#334155" marker-end="url(#arr1)"/>
+    <line x1="470" y1="149" x2="488" y2="149" stroke="#334155" marker-end="url(#arr1)"/>
+    <line x1="681" y1="114" x2="681" y2="130" stroke="#15803d" stroke-dasharray="3,2" marker-end="url(#arrG)"/>
+  </svg>
+  <div class="fig-cap">Figure 1. High-level microservice architecture across modules M1–M14 showing Calico network isolation boundaries (red), synchronous/async control flow (solid), and AgenticOps telemetry (green dashed).</div>
 </div>
 
-<h2>3. Deterministic Verdict Design &amp; Section 10 Tuning (`M11`)</h2>
-<p>
-The language model never assigns verdicts. Parallel M9 validators score 6 rubric-locked dimensions (0–5) citing <code>card_id#chunk</code> evidence IDs (<code>rubrics/*.yaml</code>); M11 deterministically evaluates 4 hard gates first: <strong>(1) Evidence</strong> (&ge;3 sources across &ge;2 platforms &rarr; else <code>INSUFFICIENT_EVIDENCE</code>), <strong>(2) Feasibility</strong> (estimated hours &le; <code>hours_per_week &times; weeks &times; team_size</code> &rarr; else <code>NO-GO</code>), <strong>(3) Risk blocker</strong> (&rarr; <code>NO-GO</code>), <strong>(4) Same-user duplicate</strong> (blocked unless <code>differentiation &ge; 3.0</code>). Ideas passing all gates compute <code>Score = &sum;(w_i &times; s_i) / 5</code> (weights by goal: Startup 25/20/20/15/15/5; Portfolio 15/15/15/25/10/20; Course 10/10/15/35/10/20). Confidence &lt; 0.5 abstains (<code>0.7&times;mean_conf + 0.3&times;min(1, sources/5)</code>). Sensitivity perturbs each weight &plusmn;20% and least-confident score &plusmn;1.0 (14 runs) to flag <code>BORDERLINE</code>.
-</p>
-<p><strong>Worked Example Verified by Unit Tests (<code>test_worked_example_section_5_4</code>):</strong> Portfolio profile (20h/wk &times; 10 wks = 200h), scores Demand 3.5, Competition 2.0, Differentiation 3.0, Feasibility 4.0, Risk 3.5, Learning 4.5 &rarr; <code>352.5 / 5 = 70.5</code> (<code>GO, BORDERLINE</code>: reducing Feasibility weight by 20% to 20% drops score to <code>69.87</code> and flips to <code>PIVOT</code>). Applying What-If Competition 2.0 &rarr; 3.0 yields version 2 at <code>73.5</code> (<code>STABLE GO</code>, ~73.07 under perturbation).</p>
+<div class="diagram-wrap">
+  <svg width="100%" viewBox="0 0 760 118" role="img" aria-label="Discover and Validate workflow pipelines" xmlns="http://www.w3.org/2000/svg" style="max-width:740px;border:1px solid #cbd5e1;border-radius:4px;background:#ffffff;">
+    <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/></marker></defs>
+    <text x="10" y="16" font-size="8" font-weight="bold" fill="#1e3a8a">Discover Workflow (&le;3 Debate Rounds):</text>
+    <rect x="10" y="22" width="84" height="28" rx="3" fill="#eff6ff" stroke="#1d4ed8"/><text x="52" y="34" text-anchor="middle" font-size="7.5" font-weight="bold">1. Profile+Wish</text><text x="52" y="44" text-anchor="middle" font-size="6.8">M1, M2</text>
+    <rect x="104" y="22" width="86" height="28" rx="3" fill="#e0f2fe" stroke="#0369a1"/><text x="147" y="34" text-anchor="middle" font-size="7.5" font-weight="bold">2. Niches+Gaps</text><text x="147" y="44" text-anchor="middle" font-size="6.8">M7 + M6</text>
+    <rect x="200" y="22" width="84" height="28" rx="3" fill="#fae8ff" stroke="#86198f"/><text x="242" y="34" text-anchor="middle" font-size="7.5" font-weight="bold">3. Ideator</text><text x="242" y="44" text-anchor="middle" font-size="6.8">M8 Citations</text>
+    <rect x="294" y="22" width="86" height="28" rx="3" fill="#fae8ff" stroke="#86198f"/><text x="337" y="34" text-anchor="middle" font-size="7.5" font-weight="bold">4. Gap Analyst</text><text x="337" y="44" text-anchor="middle" font-size="6.8">M8 + M6 Pain</text>
+    <rect x="390" y="22" width="84" height="28" rx="3" fill="#fae8ff" stroke="#86198f"/><text x="432" y="34" text-anchor="middle" font-size="7.5" font-weight="bold">5. Skeptic</text><text x="432" y="44" text-anchor="middle" font-size="6.8">M8 Objections</text>
+    <rect x="484" y="22" width="84" height="28" rx="3" fill="#fef3c7" stroke="#b45309"/><text x="526" y="34" text-anchor="middle" font-size="7.5" font-weight="bold">6. Critic Gate</text><text x="526" y="44" text-anchor="middle" font-size="6.8">M12 Drop Weak</text>
+    <rect x="578" y="22" width="84" height="28" rx="3" fill="#dcfce7" stroke="#15803d"/><text x="620" y="34" text-anchor="middle" font-size="7.5" font-weight="bold">7. Validate</text><text x="620" y="44" text-anchor="middle" font-size="6.8">M9–M11 Scores</text>
+    <rect x="672" y="22" width="78" height="28" rx="3" fill="#dbeafe" stroke="#1d4ed8"/><text x="711" y="34" text-anchor="middle" font-size="7.5" font-weight="bold">8. Rank List</text><text x="711" y="44" text-anchor="middle" font-size="6.8">M1, M13</text>
+    <line x1="94" y1="36" x2="104" y2="36" stroke="#334155" marker-end="url(#arr2)"/><line x1="190" y1="36" x2="200" y2="36" stroke="#334155" marker-end="url(#arr2)"/>
+    <line x1="284" y1="36" x2="294" y2="36" stroke="#334155" marker-end="url(#arr2)"/><line x1="380" y1="36" x2="390" y2="36" stroke="#334155" marker-end="url(#arr2)"/>
+    <line x1="474" y1="36" x2="484" y2="36" stroke="#334155" marker-end="url(#arr2)"/><line x1="568" y1="36" x2="578" y2="36" stroke="#334155" marker-end="url(#arr2)"/>
+    <line x1="662" y1="36" x2="672" y2="36" stroke="#334155" marker-end="url(#arr2)"/>
 
-<h3>Verdict Threshold Tuning Experiment (30 Double-Blind Labelled Ideas)</h3>
-<p>Using <code>jobs/evaluation/tune_verdict.py</code> against 30 curated ideas disjoint from fine-tuning (<code>eval/labelled_verdicts/labelled_ideas.json</code>), we tuned <code>config/verdict.yaml</code> from starting preset <code>v1</code> (<code>T_go=70.0, T_no=50.0, floor=1.5</code>) to <code>v2</code> (<code>T_go=72.0, T_no=52.0, floor=1.8, profile_weights=w2</code>) and mirrored it to ConfigMap <code>verdict-config</code>:</p>
-
-<div class="grid-2">
-  <div class="card">
-    <strong>Before (`v1`: 70 / 50 / 1.5) &mdash; 23/30 (76.67%), False-GO on NO-GO: 1/10 (10.0%)</strong>
-    <table>
-      <tr><th>Human \ Pred</th><th class="num">GO</th><th class="num">PIVOT</th><th class="num">NO-GO</th><th class="num">INSUFF</th></tr>
-      <tr><td>GO (8)</td><td class="num">8</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-      <tr><td>PIVOT (9)</td><td class="num">3</td><td class="num">6</td><td class="num">0</td><td class="num">0</td></tr>
-      <tr><td>NO-GO (10)</td><td class="num"><strong>1</strong></td><td class="num">3</td><td class="num">6</td><td class="num">0</td></tr>
-      <tr><td>INSUFF (3)</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">3</td></tr>
-    </table>
-  </div>
-  <div class="card">
-    <strong>After (`v2`: 72 / 52 / 1.8) &mdash; 27/30 (90.00%), False-GO on NO-GO: 0/10 (0.0%)</strong>
-    <table>
-      <tr><th>Human \ Pred</th><th class="num">GO</th><th class="num">PIVOT</th><th class="num">NO-GO</th><th class="num">INSUFF</th></tr>
-      <tr><td>GO (8)</td><td class="num">8</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-      <tr><td>PIVOT (9)</td><td class="num">1</td><td class="num">8</td><td class="num">0</td><td class="num">0</td></tr>
-      <tr><td>NO-GO (10)</td><td class="num"><strong>0</strong></td><td class="num">2</td><td class="num">8</td><td class="num">0</td></tr>
-      <tr><td>INSUFF (3)</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">3</td></tr>
-    </table>
-  </div>
-</div>
-
-<h2>4. Knowledge Base (`M6`, `M6i`) &amp; Fine-Tuning (`M10`, `M10t`)</h2>
-<div class="grid-2">
-  <div class="card">
-    <h3>Knowledge Base &amp; Retrieval Quality Gate</h3>
-    <ul>
-      <li><strong>Snapshot Corpus (<code>data/snapshot_cards.jsonl.gz</code>):</strong> <strong>1,782</strong> deduplicated public cards across 3 official sources &mdash; <code>hackernews</code> (<strong>589</strong>), <code>github</code> (<strong>594</strong>), and <code>yc</code> (<strong>599</strong>).</li>
-      <li><strong>Retrieval Gate (<code>eval/retrieval/queries.yaml</code>):</strong> Evaluated 25 hand-written queries (exact product names + paraphrases) comparing vector-only vs hybrid BM25 + semantic + cross-encoder reranking.</li>
-      <li><strong>Observed Results:</strong> Hybrid <strong>Recall@5 = 1.000</strong> and <strong>MRR = 1.000</strong> vs vector-only <strong>MRR = 0.960</strong> (documented in DDR-002).</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h3>LoRA Fine-Tuning &amp; Evaluation Pipeline</h3>
-    <ul>
-      <li><strong>Dataset (<code>jobs/finetune/dataset_manifest.json</code>):</strong> 360 examples covering all 6 dimensions, split strictly <em>by idea</em> (zero leakage): <code>train = 288</code>, <code>test = 72</code>, hand-checked <code>eval_60 = 60</code>; zero overlap with Section 10 evaluation set.</li>
-      <li><strong>Training Config (<code>config.yaml</code>, Kaggle Tesla T4):</strong> <code>Qwen/Qwen2.5-1.5B-Instruct</code>, FP16 LoRA (<code>r=16</code>, <code>lora_alpha=32</code>, <code>dropout=0.05</code>, 18.46M trainable / 1.56B total = 1.18%), <code>lr=2e-4</code>, 3 epochs (745.2s), eval loss decreased smoothly (<code>1.586 &rarr; 1.303 &rarr; 1.292</code>), quantized via <code>llama.cpp</code> to a <code>940.37 MB Q4_K_M</code> GGUF published on GitHub Releases (<code>v1.0-scorer-gguf</code>).</li>
-      <li><strong>Serving &amp; Failure Policy:</strong> <code>M10</code> loads <code>scorer-qwen25-1.5b-q4_k_m.gguf</code> from <code>model-pvc</code> (verified by <code>job/model-import</code> SHA-256 check), serializes concurrent validator requests via <code>asyncio.Lock</code> + <code>asyncio.to_thread</code>, validates strict JSON + evidence IDs, retries once, and falls back only on double failure (<code>scorer_fallbacks_total</code>, DDR-003). Live <code>POST /api/validate</code> scored all 6 dimensions via <code>scorer-lora-gguf</code> (<code>GO</code>, <code>78.8</code>, <code>STABLE</code>, 0 fallbacks).</li>
-    </ul>
-  </div>
+    <text x="10" y="70" font-size="8" font-weight="bold" fill="#1e3a8a">Validate Workflow (Gates First &rarr; 4 Parallel Scorers &rarr; M11 Verdict &amp; Sensitivity):</text>
+    <rect x="10" y="76" width="84" height="28" rx="3" fill="#eff6ff" stroke="#1d4ed8"/><text x="52" y="88" text-anchor="middle" font-size="7.5" font-weight="bold">1. Intake+U5</text><text x="52" y="98" text-anchor="middle" font-size="6.8">Input Rail, Clarify</text>
+    <rect x="104" y="76" width="86" height="28" rx="3" fill="#e0f2fe" stroke="#0369a1"/><text x="147" y="88" text-anchor="middle" font-size="7.5" font-weight="bold">2. Evidence</text><text x="147" y="98" text-anchor="middle" font-size="6.8">M6 RAG / M4 Scout</text>
+    <rect x="200" y="76" width="84" height="28" rx="3" fill="#fae8ff" stroke="#86198f"/><text x="242" y="88" text-anchor="middle" font-size="7.5" font-weight="bold">3. 4x Scorers</text><text x="242" y="98" text-anchor="middle" font-size="6.8">M9 + M10 Parallel</text>
+    <rect x="294" y="76" width="86" height="28" rx="3" fill="#e0f2fe" stroke="#0369a1"/><text x="337" y="88" text-anchor="middle" font-size="7.5" font-weight="bold">4. Features</text><text x="337" y="98" text-anchor="middle" font-size="6.8">M6, M7 Metrics</text>
+    <rect x="390" y="76" width="84" height="28" rx="3" fill="#dcfce7" stroke="#15803d"/><text x="432" y="88" text-anchor="middle" font-size="7.5" font-weight="bold">5. M11 Verdict</text><text x="432" y="98" text-anchor="middle" font-size="6.8">4 Gates, Score</text>
+    <rect x="484" y="76" width="84" height="28" rx="3" fill="#fef3c7" stroke="#b45309"/><text x="526" y="88" text-anchor="middle" font-size="7.5" font-weight="bold">6. Challenge</text><text x="526" y="98" text-anchor="middle" font-size="6.8">M8 + M12 Critic</text>
+    <rect x="578" y="76" width="84" height="28" rx="3" fill="#dcfce7" stroke="#15803d"/><text x="620" y="88" text-anchor="middle" font-size="7.5" font-weight="bold">7. Sensitivity</text><text x="620" y="98" text-anchor="middle" font-size="6.8">14 Runs, What-If</text>
+    <rect x="672" y="76" width="78" height="28" rx="3" fill="#dbeafe" stroke="#1d4ed8"/><text x="711" y="88" text-anchor="middle" font-size="7.5" font-weight="bold">8. Card+Trace</text><text x="711" y="98" text-anchor="middle" font-size="6.8">M1, M2, M13</text>
+    <line x1="94" y1="90" x2="104" y2="90" stroke="#334155" marker-end="url(#arr2)"/><line x1="190" y1="90" x2="200" y2="90" stroke="#334155" marker-end="url(#arr2)"/>
+    <line x1="284" y1="90" x2="294" y2="90" stroke="#334155" marker-end="url(#arr2)"/><line x1="380" y1="90" x2="390" y2="90" stroke="#334155" marker-end="url(#arr2)"/>
+    <line x1="474" y1="90" x2="484" y2="90" stroke="#334155" marker-end="url(#arr2)"/><line x1="568" y1="90" x2="578" y2="90" stroke="#334155" marker-end="url(#arr2)"/>
+    <line x1="662" y1="90" x2="672" y2="90" stroke="#334155" marker-end="url(#arr2)"/>
+  </svg>
+  <div class="fig-cap">Figure 2. Bounded Discover debate pipeline and 8-stage Validate pipeline separating evidence scoring (M9/M10) from rule execution (M11).</div>
 </div>
 
 <table>
-  <tr><th>Model Evaluated on 60 Hand-Checked Examples (<code>jobs/finetune/eval_scorer.py</code>)</th><th class="num">MAE</th><th class="num">Within 1 pt</th><th class="num">Valid JSON</th><th class="num">Real Evidence IDs</th><th class="num">Avg Latency</th><th class="num">Cost / Score</th></tr>
-  <tr><td>Base (<code>Qwen/Qwen2.5-1.5B-Instruct</code>)</td><td class="num">0.900</td><td class="num">68.3%</td><td class="num">100.0%</td><td class="num">86.7%</td><td class="num">4,949.8 ms</td><td class="num">$0.000000</td></tr>
-  <tr><td><strong>Fine-Tuned LoRA 1.5B (Merged)</strong></td><td class="num"><strong>0.303</strong></td><td class="num"><strong>93.3%</strong></td><td class="num"><strong>100.0%</strong></td><td class="num"><strong>100.0%</strong></td><td class="num">3,008.5 ms</td><td class="num">$0.000000</td></tr>
-  <tr><td>Hosted (<code>groq:allam-2-7b</code>)</td><td class="num">1.108</td><td class="num">66.7%</td><td class="num">100.0%</td><td class="num">63.3%</td><td class="num">306.0 ms</td><td class="num">$0.000586</td></tr>
+  <thead>
+    <tr><th style="width:8%;">Module</th><th style="width:18%;">Deployable Unit / Path</th><th style="width:18%;">Stack &amp; Port</th><th style="width:56%;">Responsibilities &amp; Key Exposed Interfaces</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>M1 UI</strong></td><td><code>services/ui</code></td><td>React 18, Vite, Three.js, Nginx (:8080)</td><td>SPA frontend with sticky glass Navbar, 4 themes, Framer Motion, runtime <code>/config.js</code>, U1–U10 &amp; AgenticOps UI.</td></tr>
+    <tr><td><strong>M1/M2 GW</strong></td><td><code>services/gateway</code></td><td>FastAPI, SQLAlchemy, Alembic, Redis (:8000)</td><td>Public API entrance: <code>/auth/*</code>, <code>/profile</code>, <code>/discover</code>, <code>/validate</code>, <code>/runs/*</code>, <code>/ideas/*</code>, <code>/compare</code>, <code>/metrics</code>.</td></tr>
+    <tr><td><strong>M3</strong></td><td><code>services/orchestrator</code></td><td>FastAPI async FSM (:8000)</td><td>Executes Discover/Validate state machines, retries, score-cache reuse (<code>pv+rv</code> key), SSE progress events, U4/U5 pauses.</td></tr>
+    <tr><td><strong>M4</strong></td><td><code>services/scouts</code></td><td>FastAPI + CronJobs (:8000)</td><td>Pulls Hacker News (Firebase), GitHub REST, and YC directory strictly via M5 with backoff and rate compliance.</td></tr>
+    <tr><td><strong>M5</strong></td><td><code>services/tool-layer</code></td><td>FastAPI egress proxy (:8000)</td><td><code>POST /fetch</code>: domain allow-list (<code>allowlist-config</code>), per-domain rate limit, <code>robots.txt</code>, cache, prompt-injection sanitizer.</td></tr>
+    <tr><td><strong>M6 / M6i</strong></td><td><code>services/kb</code> + <code>jobs/ingestion</code></td><td>FastAPI + Hybrid RAG (:8000)</td><td><code>POST /search</code> (dense + BM25 + RRF + rerank, date/source/niche filters); idempotent ingestion deduplicating by URL.</td></tr>
+    <tr><td><strong>M7</strong></td><td><code>services/analyst</code></td><td>FastAPI analytics (:8000)</td><td>Clusters 1,782 cards into named niches, tracks monthly trend slopes (rising/flat/saturated), exports gap signals.</td></tr>
+    <tr><td><strong>M8</strong></td><td><code>services/ideation</code></td><td>FastAPI multi-agent (:8000)</td><td>Ideator, Gap Analyst, and Skeptic debate loop (&le;3 rounds) generating gap-cited ideas and challenge objections.</td></tr>
+    <tr><td><strong>M9</strong></td><td><code>services/validators</code></td><td>FastAPI parallel runner (:8000)</td><td>Dispatches 4 parallel rubric scorers (Demand, Competition/Diff, Feasibility, Risk) + Learning; abstains without evidence.</td></tr>
+    <tr><td><strong>M10 / 10t</strong></td><td><code>services/scorer</code> + <code>jobs/finetune</code></td><td><code>llama-cpp-python</code> + PEFT (:8000)</td><td><code>POST /score</code> serving <code>Q4_K_M</code> GGUF on CPU with JSON/evidence validation, 1 retry, Gemini/Groq fallback + Kaggle training.</td></tr>
+    <tr><td><strong>M11</strong></td><td><code>services/verdict</code></td><td>Pure Python FastAPI (:8000)</td><td><code>POST /verdict</code>, <code>POST /whatif</code>: 4 hard gates, weighted sum, confidence gate, Challenge penalty, 14 sensitivity runs.</td></tr>
+    <tr><td><strong>M12</strong></td><td><code>services/critic</code></td><td>FastAPI guardrails (:8000)</td><td><code>POST /check</code>, input injection rail, budget caps (<code>budgets-config</code>), and evidence-grounded objection validation.</td></tr>
+    <tr><td><strong>M13</strong></td><td><code>services/agentops</code></td><td>FastAPI + <code>jobs/evaluation</code> (:8000)</td><td>Traces (<code>POST /trace</code>, <code>GET /runs/{id}/trace</code>), <code>POST /runs/{id}/replay</code>, <code>/registry</code>, <code>/drift</code>, <code>/dashboard</code>, eval harness.</td></tr>
+    <tr><td><strong>M14</strong></td><td><code>.github/workflows</code>, <code>Jenkinsfile</code>, <code>k8s/</code></td><td>GitHub Actions, Jenkins, <code>kind</code>+Calico</td><td>PR quality gates, 14 Trivy scans, SHA-tagged Jenkins delivery + nightly evaluation, full Kubernetes + NetworkPolicies.</td></tr>
+  </tbody>
 </table>
+<p style="font-size:7.6pt;color:#334155;"><em>Contract Note:</em> Every service exposes <code>GET /health</code> (liveness) and <code>GET /ready</code> (dependency readiness), uses <code>shared/schemas/*.py</code> Pydantic contracts, runs as a non-root user via multi-stage Dockerfiles, and blocks direct browser/untrusted access behind <code>services/gateway</code>.</p>
+
+<!-- ==================== SECTION 3 ==================== -->
+<h2>3. Deterministic Verdict Design, Rubrics &amp; Section 10 Tuning (<code>M11</code>)</h2>
 <p>
-  <strong>Where Fine-Tuning Did Not Help (Section 6.3 Failure Analysis):</strong> Across all 60 held-out examples, the fine-tuned LoRA reduced MAE by <strong>66.3%</strong> (<code>0.900 &rarr; 0.303</code>) and reached <strong>100.0%</strong> real evidence ID grounding. However, on three <code>differentiation</code> examples where computed features showed <code>gap_evidence_count = 0</code> (e.g., index #21: human <code>3.0</code> vs. predicted <code>0.8</code>; #23: <code>2.0</code> vs. <code>0.5</code>; #26: <code>2.5</code> vs. <code>0.5</code>), the fine-tuned model over-penalized scores below <code>1.0</code>. In the 288-row training split, zero extracted gap indicators correlated strongly with exact clones (score <code>0.5</code>), causing the small 1.5B LoRA adapter to overfit to that feature shortcut instead of rewarding moderate clone similarity (<code>0.29–0.50</code>). Balancing zero-gap non-clone examples in future dataset revisions mitigates this shortcut.
+  <strong>Design Principle:</strong> Language models never output a project verdict. <code>M9/M10</code> produce structured rubric scores (<code>0–5</code>), confidences (<code>0–1</code>), computed KB features, and exact <code>card_id#cN</code> evidence citations; pure Python code in <code>M11</code> (<code>services/verdict/src/engine.py</code>, governed by ConfigMap <code>verdict-config</code>) evaluates hard gates first, then applies deterministic arithmetic so identical inputs always yield identical decisions.
 </p>
 
-<h2>5. AgenticOps Results (`M13`) &amp; Platform Delivery (`M14`)</h2>
+<div class="grid-2">
+  <div>
+    <h3>Table 3.1: Four Deterministic Hard Gates (Checked First)</h3>
+    <table>
+      <thead><tr><th>Gate</th><th>Pass Condition</th><th>Failure Outcome</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1. Evidence</strong></td><td><code>n_sources &ge; 3</code> across <code>n_platforms &ge; 2</code></td><td><span class="badge b-pivot">INSUFFICIENT_EVIDENCE</span></td></tr>
+        <tr><td><strong>2. Feasibility</strong></td><td><code>est_hours &le; hours/wk &times; weeks &times; team</code></td><td><span class="badge b-nogo">NO-GO</span> (gap hrs stated)</td></tr>
+        <tr><td><strong>3. Risk</strong></td><td>No legal, TOS, privacy, or safety blocker</td><td><span class="badge b-nogo">NO-GO</span> (blocker named)</td></tr>
+        <tr><td><strong>4. Duplicate</strong></td><td>No same-user clone unless <code>diff &ge; 3.0</code></td><td><span class="badge b-nogo">NO-GO</span> (product named)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <h3>Table 3.2: Goal-Based Weights (<code>config/verdict.yaml</code>, <code>w2</code>)</h3>
+    <table>
+      <thead><tr><th>Goal</th><th class="num">Dem</th><th class="num">Cmp</th><th class="num">Dif</th><th class="num">Feas</th><th class="num">Risk</th><th class="num">Lrn</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Startup</strong></td><td class="num">25%</td><td class="num">20%</td><td class="num">20%</td><td class="num">15%</td><td class="num">15%</td><td class="num">5%</td></tr>
+        <tr><td><strong>Portfolio</strong></td><td class="num">15%</td><td class="num">15%</td><td class="num">15%</td><td class="num">25%</td><td class="num">10%</td><td class="num">20%</td></tr>
+        <tr><td><strong>Course</strong></td><td class="num">10%</td><td class="num">10%</td><td class="num">15%</td><td class="num">35%</td><td class="num">10%</td><td class="num">20%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h3>Table 3.3: Six Versioned Scoring Rubrics (<code>rubrics/*@v1.yaml</code>)</h3>
+<table>
+  <thead>
+    <tr><th style="width:16%;">Dimension</th><th style="width:28%;">Computed KB / Profile Features</th><th style="width:28%;">Score 5 Anchor (Best)</th><th style="width:28%;">Score 0–1 Anchor (Worst)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>demand_pain</code></td><td><code>n_sources</code>, <code>n_platforms</code>, <code>complaint_count</code>, <code>trend_growth</code></td><td>&ge;5 independent sources on 2+ platforms show recurring growing pain.</td><td>0: No credible evidence; 1: Single weak/outdated mention.</td></tr>
+    <tr><td><code>competition</code></td><td><code>direct_competitor_count</code>, <code>max_funding_usd</code>, <code>avg_github_stars</code>, <code>saturation</code></td><td>No direct competitors targeting segment; tangential workarounds only.</td><td>0: Saturated commodity with entrenched free defaults.</td></tr>
+    <tr><td><code>differentiation</code></td><td><code>max_clone_similarity</code>, <code>gap_evidence_count</code>, <code>unique_workflow_delta</code></td><td>Addresses documented gap omitted by incumbents with workflow moat.</td><td>0: Exact clone for same user with zero stated gap.</td></tr>
+    <tr><td><code>feasibility</code></td><td><code>estimated_hours</code>, <code>student_total_hours</code>, <code>utilization</code>, <code>skill_overlap</code>, <code>compute</code></td><td>Fits within 60% of available hours, matches skills &amp; compute tier.</td><td>0: Impossible in hours/skills; 1: &gt;130% hours or heavy hardware.</td></tr>
+    <tr><td><code>risk</code></td><td><code>pii_compliance_flags</code>, <code>platform_deps</code>, <code>official_api</code>, <code>blocker</code></td><td>No legal, privacy, TOS, safety, or single-vendor API kill-switch risk.</td><td>0: Hard blocker (unauthorized scraping, medical claims, malware).</td></tr>
+    <tr><td><code>learning</code></td><td><code>target_skill_gain_count</code>, <code>architectural_depth</code>, <code>goal_alignment</code></td><td>Directly teaches desired high-demand skills with CV-grade architecture.</td><td>0: Zero goal alignment; 1: Trivial tutorial CRUD clone.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Scoring, Abstention, Challenge &amp; Sensitivity Mechanics:</strong>
+  Weighted score <code>Score = &sum;(w<sub>i</sub> &times; s<sub>i</sub>) / 5</code> (0–100). Overall confidence <code>C = 0.7 &times; mean_conf + 0.3 &times; min(1, n_sources / 5)</code>; if <code>C &lt; 0.5</code>, M11 outputs <code>INSUFFICIENT_EVIDENCE</code>. Ideas with all gates passing require <code>Score &ge; T<sub>go</sub></code> (<strong>72.0</strong>) and zero scores below <code>floor</code> (<strong>1.8</strong>) across the first five dimensions (excluding <code>learning</code>) for <strong>GO</strong>; <code>T<sub>no</sub> (52.0) &le; Score &lt; T<sub>go</sub></code> or a floor breach yields <strong>PIVOT</strong> (naming the weakest dimension); <code>Score &lt; T<sub>no</sub></code> yields <strong>NO-GO</strong>.
+  Each Critic-verified <strong>Challenge</strong> objection penalizes the target dimension score by <code>-0.5</code> (capped at <code>-1.0</code>) and confidence by <code>-0.1</code>. <strong>Sensitivity</strong> runs 14 perturbations (all 6 weights <code>&plusmn;20%</code> redistributed proportionally + least-confident score <code>&plusmn;1.0</code>) to mark close verdicts <code>BORDERLINE</code>. <strong>What-If</strong> identifies the smallest <code>+0.5</code> bump yielding a <code>STABLE GO</code> (or <code>GO</code>) and persists Version 2 via <code>M11 /whatif</code>.
+  <br/>
+  <strong>Worked Example (<code>Project.pdf</code> §5.4, Verified by Unit Test <code>test_worked_example_section_5_4</code>):</strong> Portfolio profile (<code>20h/wk &times; 10 wks = 200h</code>) with scores Demand=<code>3.5</code>, Competition=<code>2.0</code>, Differentiation=<code>3.0</code>, Feasibility=<code>4.0</code>, Risk=<code>3.5</code>, Learning=<code>4.5</code> &rArr; weighted sum <code>15(3.5)+15(2.0)+15(3.0)+25(4.0)+10(3.5)+20(4.5) = 352.5</code> &rArr; <code>352.5 / 5 = <strong>70.5</strong></code> (<code>GO, BORDERLINE</code> under starting thresholds 70/50/1.5). Lowering Feasibility weight by 20% (<code>25 &rarr; 20</code>, sharing 5 pts across others) drops total to <code>69.87</code> and flips to <code>PIVOT</code>. Applying <em>What-If</em> Competition <code>2.0 &rarr; 3.0</code> elevates Version 2 to <code><strong>73.5</strong></code> (stays ~<code>73.07</code> under weight drop &rArr; <code>STABLE GO</code>).
+</div>
+
+<h3>Section 10 Threshold Tuning Results (30 Double-Blind Labelled Ideas)</h3>
 <p>
-Every orchestrator, validator, critic, and verdict action logs structured JSONL traces per <code>run_id</code> supporting deterministic replay (<code>POST /runs/{id}/replay</code>), versioned prompt/rubric registry (<code>GET /registry</code>), automated drift checks after ingestion (live check: <code>total_cards=1782</code>, <code>sources_active=3</code>, <code>freshness_ok=true</code>, <code>distribution_shift_tvd=0.1074</code>, <code>drift_detected=false</code>), and 4 offline behaviour tests in <code>eval/behaviour/test_behaviour.py</code> (malformed scorer JSON retry+fallback, tool timeout retry, empty source abstention, poisoned page sanitization + input rail block). Live U1–U10 smoke testing on the Kubernetes cluster recorded <code>total_runs=8</code>, <code>total_steps=34</code>, <code>total_cost_usd=$0.0044</code> (<code>$0.000629/verdict</code>), Redis <code>X-Cache: MISS &rarr; HIT</code>, live SSE streams (3 events), U4 deep-search approval (<code>$0.0600</code> threshold), U5 clarification, U7 what-if v2, and U8 challenge.
+  Using <code>jobs/evaluation/tune_verdict.py</code> on 30 curated ideas disjoint from fine-tuning (<code>eval/labelled_verdicts/labelled_ideas.json</code>: 8 GO, 9 PIVOT, 10 NO-GO, 3 INSUFFICIENT_EVIDENCE), we raised <code>config/verdict.yaml</code> thresholds from baseline <code>v1</code> (<code>T_go=70.0, T_no=50.0, floor=1.5</code>) to <code>v2</code> (<code>T_go=72.0, T_no=52.0, floor=1.8</code>). Total agreement rose from <strong>76.67% (23/30)</strong> to <strong>90.00% (27/30)</strong> while eliminating every dangerous False-GO on human-labelled NO-GOs (<code>1/10 &rarr; 0/10</code>).
 </p>
 
-<h3>Kubernetes Cluster Design, Calico NetworkPolicy &amp; Measured Sizing</h3>
+<div class="grid-2">
+  <div class="card">
+    <strong>Table 3.4: Before Tuning (<code>v1</code>: 70 / 50 / 1.5) &mdash; 23/30 (76.67%), False-GO: 1/10</strong>
+    <table>
+      <thead><tr><th>Human \ Pred</th><th class="num">GO</th><th class="num">PIVOT</th><th class="num">NO-GO</th><th class="num">INSUFF</th></tr></thead>
+      <tbody>
+        <tr><td>GO (8)</td><td class="num"><strong>8</strong></td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>PIVOT (9)</td><td class="num">3</td><td class="num"><strong>6</strong></td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>NO-GO (10)</td><td class="num"><span class="badge b-nogo">1</span></td><td class="num">3</td><td class="num"><strong>6</strong></td><td class="num">0</td></tr>
+        <tr><td>INSUFF (3)</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num"><strong>3</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <strong>Table 3.5: After Tuning (<code>v2</code>: 72 / 52 / 1.8) &mdash; 27/30 (90.00%), False-GO: 0/10</strong>
+    <table>
+      <thead><tr><th>Human \ Pred</th><th class="num">GO</th><th class="num">PIVOT</th><th class="num">NO-GO</th><th class="num">INSUFF</th></tr></thead>
+      <tbody>
+        <tr><td>GO (8)</td><td class="num"><strong>8</strong></td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>PIVOT (9)</td><td class="num">1</td><td class="num"><strong>8</strong></td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>NO-GO (10)</td><td class="num"><span class="badge b-go">0</span></td><td class="num">2</td><td class="num"><strong>8</strong></td><td class="num">0</td></tr>
+        <tr><td>INSUFF (3)</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num"><strong>3</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== SECTION 4 ==================== -->
+<h2>4. Knowledge Base (<code>M6</code>, <code>M6i</code>), Niche Analyst (<code>M7</code>) &amp; Retrieval Quality</h2>
 <p>
-Deployed on local <code>kind</code> (<code>kindest/node:v1.31.2</code>, <code>disableDefaultCNI: true</code> + Calico <code>v3.29.1</code>, <code>ingress-nginx</code> <code>v1.15.1</code>, <code>metrics-server</code>, registry <code>localhost:5001</code>) in namespace <code>idea-validator</code>: 13 non-root Deployments (<code>RollingUpdate</code>, <code>maxUnavailable: 0</code>, readiness/liveness probes, <code>automountServiceAccountToken: false</code>), 3 StatefulSets with PVCs (<code>postgres</code>, <code>redis</code>, <code>qdrant</code>), PVCs for traces &amp; eval results, 4 CronJobs, 3 Jobs (<code>db-migrate</code>, <code>evaluation-harness</code>, <code>model-import</code>), Ingress single entry point, and HPA on <code>gateway</code> (2–5 replicas at 70% CPU).
+  <strong>Ethical Data Collection &amp; M5 Enforcement:</strong> <code>M4 Scouts</code> fetch public project/product records strictly through <code>M5 Tool Layer</code> using official APIs (Hacker News Firebase API, GitHub REST API, and public YC directory) under per-domain rate limits, cached responses, and <code>robots.txt</code> compliance. No private user data is collected, every card retains source + URL for VerdictCard citations, and M5 strips embedded HTML/script tags and prompt-injection strings (replacing with <code>[REDACTED_INJECTION]</code>) before text enters <code>M6i</code> ingestion.
+</p>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Table 4.1: Deduplicated Snapshot Corpus (<code>M6i</code>)</h3>
+    <table>
+      <thead><tr><th>Source Platform</th><th class="num">Card Count</th><th class="num">Share</th></tr></thead>
+      <tbody>
+        <tr><td><code>hackernews</code> (Firebase Show/Ask HN)</td><td class="num">589</td><td class="num">33.1%</td></tr>
+        <tr><td><code>github</code> (REST Public Repos)</td><td class="num">594</td><td class="num">33.3%</td></tr>
+        <tr><td><code>yc</code> (YC Company Directory)</td><td class="num">599</td><td class="num">33.6%</td></tr>
+        <tr><td><strong>Total (<code>data/snapshot_cards.jsonl.gz</code>)</strong></td><td class="num"><strong>1,782</strong></td><td class="num"><strong>100.0%</strong></td></tr>
+      </tbody>
+    </table>
+    <p style="margin:2px 0 0;font-size:7.4pt;">Exceeds the 1,500-card threshold; chunks preserve parent <code>card_id</code> as <code>card_&lt;hex&gt;#cN</code>.</p>
+  </div>
+  <div class="card">
+    <h3>Table 4.2: Retrieval Quality Gate (25 Queries, <code>eval/retrieval</code>)</h3>
+    <table>
+      <thead><tr><th>Retrieval Mode</th><th class="num">Recall@5</th><th class="num">MRR</th><th>CI Status</th></tr></thead>
+      <tbody>
+        <tr><td>Dense Vector Only</td><td class="num">1.000</td><td class="num">0.960</td><td>Baseline</td></tr>
+        <tr><td>Sparse BM25 Only</td><td class="num">1.000</td><td class="num">1.000</td><td>Exact Match</td></tr>
+        <tr><td><strong>Hybrid (RRF + Rerank)</strong></td><td class="num"><strong>1.000</strong></td><td class="num"><strong>1.000</strong></td><td><span class="badge b-go">PASSED (&ge;0.80)</span></td></tr>
+      </tbody>
+    </table>
+    <p style="margin:2px 0 0;font-size:7.4pt;"><strong>U10 Noise Guardrail:</strong> Stopword-aware BM25+vector relevance cutoffs drop off-topic results cleanly rather than hallucinating citations (DDR-002).</p>
+  </div>
+</div>
+<p>
+  <strong>M7 Niche &amp; Trend Analyst:</strong> Groups cards into named niches (e.g., <code>devtools</code>, <code>ai-agents</code>, <code>b2b</code>, <code>fintech</code>, <code>edtech</code>, <code>security</code>), calculates monthly mention time-series slopes to label <em>rising</em>, <em>flat</em>, and <em>saturated</em> categories, and emits ranked gap briefs directly consumed by M8 ideation and M9 competition/demand scorers.
+</p>
+
+<!-- ==================== SECTION 5 ==================== -->
+<h2>5. Fine-Tuning Pipeline (<code>M10t</code>) &amp; Live CPU GGUF Serving (<code>M10</code>)</h2>
+<p>
+  <strong>Dataset Discipline (Zero Leakage):</strong> <code>jobs/finetune/build_dataset.py</code> generated 360 rubric-aligned <code>(idea, evidence, dimension)</code> JSONL pairs across all 6 dimensions and score bands, split strictly by <code>idea_id</code> into <strong>48 train ideas (288 examples)</strong> and <strong>12 held-out test ideas (72 examples)</strong>, from which <strong>60 examples were hand-checked</strong> (<code>dataset_eval_60.jsonl</code>). Zero ideas overlap with Section 10&rsquo;s 30 tuning ideas.
+</p>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Table 5.1: Training &amp; GGUF Quantization (<code>config.yaml</code>)</h3>
+    <table>
+      <thead><tr><th>Parameter / Artifact</th><th>Configured Value &amp; Measured Result</th></tr></thead>
+      <tbody>
+        <tr><td>Base Model &amp; Hardware</td><td><code>Qwen/Qwen2.5-1.5B-Instruct</code> on Kaggle Tesla T4 (CUDA 13.0)</td></tr>
+        <tr><td>LoRA Adapter (PEFT)</td><td>FP16 LoRA <code>r=16, &alpha;=32, dropout=0.05</code> (all 7 attn/MLP projs; <strong>18.46M / 1.56B = 1.182%</strong> trainable)</td></tr>
+        <tr><td>Hyperparameters</td><td><code>lr=2e-4</code>, cosine schedule, batch <code>4&times;4</code> grad accum, 3 epochs, runtime <strong>745.2 s</strong></td></tr>
+        <tr><td>Loss Curve</td><td>Train loss: <code>2.44 &rarr; 1.002</code>; Eval loss: <code>1.586 &rarr; 1.303 &rarr; 1.292</code></td></tr>
+        <tr><td>GGUF &amp; Release Asset</td><td><code>scorer-qwen25-1.5b-q4_k_m.gguf</code> (<strong>941 MiB</strong> / 986,048,192 B, GitHub Release <code>v1.0-scorer-gguf</code>)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Live Kubernetes CPU GGUF Verification</h3>
+    <ul>
+      <li><strong>Artifact Import:</strong> <code>job/model-import</code> downloads and verifies SHA-256 (<code>125d8ff9ac71...</code>) onto <code>model-pvc</code> (zero weights committed to Git).</li>
+      <li><strong>Thread-Safe Inference:</strong> <code>services/scorer</code> serializes GGUF calls via <code>asyncio.Lock</code> + <code>asyncio.to_thread</code>, enforcing strict JSON schema &amp; valid <code>evidence_ids</code> with 1 retry before hosted fallback (DDR-003).</li>
+      <li><strong>Live Validation Run (<code>KubePolicySim-GGUF</code>):</strong> Completed HTTP 200 on 4-core i5-8350U CPU (<strong>6/6 dimensions scored by <code>scorer-lora-gguf</code></strong>, Verdict <strong>GO 78.8 STABLE</strong>, <code>0</code> retries, <code>0</code> fallbacks; RSS <code>1,045 MiB</code>, cold first call <code>171.96 s</code> + 5 warm calls <code>38.4–46.9 s</code>).</li>
+      <li><strong>Live Discover Run:</strong> <code>POST /api/discover</code> HTTP 200 in <code>236.92 s</code>, 6/6 GGUF dimensions, <code>0</code> fallbacks.</li>
+    </ul>
+  </div>
+</div>
+
+<h3>Table 5.2: Three-Way Scorer Evaluation on 60 Hand-Checked Examples (<code>jobs/finetune/eval_scorer.py</code>)</h3>
+<table>
+  <thead>
+    <tr><th>Model Evaluated (n = 60 Examples)</th><th class="num">MAE &darr;</th><th class="num">Within 1 pt &uarr;</th><th class="num">Valid JSON &uarr;</th><th class="num">Real EvIDs &uarr;</th><th class="num">Avg Latency</th><th class="num">Cost / Score</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Base (<code>Qwen/Qwen2.5-1.5B-Instruct</code>)</td><td class="num">0.900</td><td class="num">68.3%</td><td class="num">100.0%</td><td class="num">86.7%</td><td class="num">4,949.8 ms</td><td class="num">$0.000000</td></tr>
+    <tr><td><strong>Fine-Tuned LoRA 1.5B (Merged)</strong></td><td class="num"><strong>0.303</strong></td><td class="num"><strong>93.3%</strong></td><td class="num"><strong>100.0%</strong></td><td class="num"><strong>100.0%</strong></td><td class="num"><strong>3,008.5 ms</strong></td><td class="num"><strong>$0.000000</strong></td></tr>
+    <tr><td>Hosted (<code>groq:allam-2-7b</code>)</td><td class="num">1.108</td><td class="num">66.7%</td><td class="num">100.0%</td><td class="num">63.3%</td><td class="num">306.0 ms</td><td class="num">$0.000586</td></tr>
+  </tbody>
+</table>
+
+<div class="callout-warn">
+  <strong>Failure Case Where Fine-Tuning Did Not Help (Section 6.3 Analysis):</strong>
+  Although QLoRA fine-tuning cut MAE by <strong>66.3%</strong> (<code>0.900 &rarr; 0.303</code>) and boosted real evidence citation from <code>86.7%</code> (and Hosted <code>63.3%</code>) to <strong>100.0%</strong>, on three held-out <code>differentiation</code> examples with <code>gap_evidence_count = 0</code> (<strong>index #21:</strong> human <code>3.0</code> vs. predicted <code>0.8</code>, clone sim <code>0.0</code>; <strong>index #23:</strong> human <code>2.0</code> vs. <code>0.5</code>, clone sim <code>0.50</code>; <strong>index #26:</strong> human <code>2.5</code> vs. <code>0.5</code>, clone sim <code>0.29</code>), the fine-tuned model collapsed predictions below <code>1.0</code>. Root cause: in the 288-row training set, zero extracted gap indicators correlated strongly with exact clones (score <code>0.5</code>), causing the 1.5B adapter to overfit on that single feature shortcut rather than weighing low/moderate clone similarity. Augmenting the training set with zero-gap partial-differentiation examples will eliminate this calibration dip.
+</div>
+
+<!-- ==================== SECTION 6 ==================== -->
+<h2>6. AgenticOps (<code>M13</code>) &amp; Guardrail Verification (<code>M12</code>)</h2>
+<p>
+  <code>M13</code> records structured JSONL traces per <code>run_id</code> on shared persistent volume <code>traces-pvc</code>, enabling deterministic run replay (<code>POST /runs/{id}/replay</code> from recorded tool outputs), locked prompt/rubric tracking (<code>GET /registry</code>), post-ingestion drift monitoring, and real-time dashboard metrics exposed both via REST and UI.
+</p>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Table 6.1: Offline Behaviour Suite (<code>eval/behaviour</code>)</h3>
+    <table>
+      <thead><tr><th>Adversarial Scenario</th><th>Verified Runtime Behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1. Invalid Scorer JSON</strong></td><td>Retries primary scorer once (<code>retries=1</code>), switches to fallback cleanly (<code>fallback_used=true</code>).</td></tr>
+        <tr><td><strong>2. Tool Layer Timeout</strong></td><td>Retries HTTP fetch once (<code>attempts=2</code>) then raises clean <code>UpstreamFetchError</code> without hang.</td></tr>
+        <tr><td><strong>3. Empty KB Source</strong></td><td>Orchestrator completes with deterministic <code>INSUFFICIENT_EVIDENCE</code> (no guessing).</td></tr>
+        <tr><td><strong>4. Poisoned Page + Input Rail</strong></td><td>M5 strips HTML/injection to <code>[REDACTED_INJECTION]</code>; M12 blocks direct prompt injection (<code>RunStatus.BLOCKED</code>).</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Table 6.2: Live AgenticOps, Eval &amp; Drift Summary</h3>
+    <table>
+      <thead><tr><th>Metric / Check</th><th>Measured Value &amp; Status</th></tr></thead>
+      <tbody>
+        <tr><td>K8s <code>job/evaluation-harness</code></td><td><strong>27/30 (90.00%)</strong> matched, <code>false_go_on_nogo=0/10</code>, <code>baseline_passed=True</code>, all 3 behaviour assertions <code>true</code>.</td></tr>
+        <tr><td>Latest Drift Report</td><td><code>total_cards=1782</code>, <code>sources_active=3</code>, <code>freshness_ok=true</code>, <code>distribution_shift_tvd=0.1074</code>, <code>drift_detected=false</code>.</td></tr>
+        <tr><td>Live Dashboard Snapshot</td><td><code>47</code> total runs, <code>$0.0006</code>/verdict, <code>0</code> scorer fallbacks, <code>1</code> budget approval (<code>$0.0600</code> threshold), avg <code>verdict_engine</code> latency <code>40.7 ms</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== SECTION 7 ==================== -->
+<h2>7. Platform Delivery (CI/CD), Kubernetes Design &amp; Resource Measurements (<code>M14</code>)</h2>
+<p>
+  <strong>CI/CD Pipeline Architecture:</strong> GitHub <code>main</code> ruleset enforces PRs only, deletion protection, force-push block, 1 approving peer review, and mandatory checks (intentional merge conflict demonstrated and resolved on <code>README.md</code> in PR #11). On every PR, GitHub Actions runs <code>ruff</code>, <code>mypy</code>, full <code>pytest</code> suite (verdict engine, behaviour tests, K8s manifest tests, retrieval quality gate), TypeScript + <strong>8 Vitest component tests</strong>, Vite build, and <strong>14 SHA-tagged Trivy scans</strong> (0 CRITICAL CVEs), alongside SonarCloud &amp; GitGuardian. Post-merge, <code>Jenkinsfile</code> polls GitHub every 2 min, builds/tags images by <code>GIT_COMMIT</code> SHA, pushes to <code>localhost:5001</code>, updates deployments, runs ingress smoke tests, and triggers the nightly K8s evaluation job (halting promotion on any failure).
+</p>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Table 7.1: Kubernetes Objects (<code>idea-validator</code>)</h3>
+    <table>
+      <thead><tr><th>Kind</th><th>Count &amp; Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Deployments</strong></td><td><strong>13</strong> non-root microservices (M1–M13), <code>RollingUpdate</code> (<code>maxUnavailable: 0</code>), HTTP probes.</td></tr>
+        <tr><td><strong>StatefulSets / PVCs</strong></td><td><strong>3</strong> StatefulSets (<code>postgres</code>, <code>qdrant</code>, <code>redis</code>) + <strong>3</strong> shared PVCs (<code>traces</code>, <code>eval-results</code>, <code>model-pvc</code>).</td></tr>
+        <tr><td><strong>CronJobs / Jobs</strong></td><td><strong>4</strong> CronJobs (<code>scout-hn/github/yc</code> every 6h, <code>kb-ingestion-freshness</code> daily) + <strong>3</strong> Jobs (migrate, eval, model-import).</td></tr>
+        <tr><td><strong>Scaling / Config</strong></td><td><code>gateway-hpa</code> (2–5 pods @ 70% CPU), Ingress, 4 ConfigMaps, Secrets.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Table 7.2: Calico NetworkPolicies &amp; Egress Proof</h3>
+    <table>
+      <thead><tr><th>Policy Name</th><th>Enforced Rule &amp; Test Result</th></tr></thead>
+      <tbody>
+        <tr><td><code>default-deny-egress</code></td><td>Blocks all pod outbound traffic namespace-wide by default.</td></tr>
+        <tr><td><code>allow-dns-egress</code></td><td>Permits UDP/TCP 53 strictly to <code>kube-system</code> CoreDNS.</td></tr>
+        <tr><td><code>allow-ui-to-gateway-only</code></td><td>Nginx UI may reach only <code>app=gateway:8000</code>.</td></tr>
+        <tr><td><code>allow-internal-backend-egress</code></td><td>Backend services communicate only within <code>idea-validator</code>.</td></tr>
+        <tr><td><code>allow-tool-layer-internet-egress</code></td><td>Only <code>app=tool-layer</code> exits cluster: <code>verdict</code> fails (<code>Errno 101</code>), <code>tool-layer</code> succeeds (<code>4,501 B</code>).</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h3>Resource Requests/Limits Sizing Methodology &amp; Measured Cluster Utilization (<code>kubectl top</code>)</h3>
+<p>
+  All <code>requests</code> and <code>limits</code> were calibrated directly from live telemetry collected via <code>metrics-server</code> (<code>kubectl -n idea-validator top pods</code>) under both idle cluster operation (control-plane <code>415m</code> CPU / <code>2,803 MiB</code> RAM = <code>47%</code>) and peak GGUF inference (control-plane <code>3,613m</code> CPU = <code>60%</code> / <code>3,374 MiB</code> RAM = <code>56%</code>). Observed measurements drove concrete manifest adjustments: raising <code>analyst</code> memory request from <code>128Mi &rarr; 160Mi</code> after measuring <code>143Mi</code> idle RSS, setting <code>scorer</code> to <code>250m / 1Gi</code> request with <code>4000m / 2Gi</code> limit for 4-thread Q4_K_M bursts (<code>2,664m / 1,045Mi</code> measured), and demonstrating zero-downtime rolling update &amp; <code>kubectl rollout undo</code> recovery on <code>deployment/gateway</code>.
 </p>
 
 <table>
-  <tr><th>Workload (Measured via <code>kubectl -n idea-validator top pods</code>)</th><th class="num">Measured CPU / Mem</th><th class="num">Request (CPU / Mem)</th><th class="num">Limit (CPU / Mem)</th><th>Verification Summary</th></tr>
-  <tr><td><code>analyst</code> (M7) / <code>kb</code> (M6)</td><td class="num">3m / 143Mi &bull; 3m / 140Mi</td><td class="num">75m / 160Mi &bull; 100m / 192Mi</td><td class="num">350m / 384Mi &bull; 500m / 512Mi</td><td><code>analyst</code> raised 128&rarr;160Mi from measurements</td></tr>
-  <tr><td><code>gateway</code> (2 pods) / <code>verdict</code> (2 pods)</td><td class="num">2m / 84Mi,75Mi &bull; 2m / 50Mi,46Mi</td><td class="num">100m / 128Mi &bull; 50m / 96Mi</td><td class="num">500m / 384Mi &bull; 250m / 256Mi</td><td>HPA + broken image rollback (<code>rollout undo</code>) passed</td></tr>
-  <tr><td><code>scorer</code> (M10 live GGUF)</td><td class="num">2664m / 1045Mi (active)</td><td class="num">250m / 1Gi</td><td class="num">4000m / 2Gi</td><td>Live 6/6 dims via <code>scorer-lora-gguf</code> (0 fallbacks)</td></tr>
-  <tr><td><code>tool-layer</code> (M5) / <code>orchestrator</code></td><td class="num">2m / 54Mi &bull; 2m / 49Mi</td><td class="num">50–75m / 96–128Mi</td><td class="num">300–400m / 256–320Mi</td><td>Calico allows internet egress for M5 only (4,501B)</td></tr>
-  <tr><td><code>critic</code> / <code>agentops</code> / <code>scouts</code> / <code>ideation</code> / <code>validators</code></td><td class="num">2m / 47–49Mi each</td><td class="num">50m / 96Mi</td><td class="num">250–300m / 256Mi</td><td><code>verdict</code> blocked from internet (<code>Errno 101</code>)</td></tr>
-  <tr><td><code>postgres-0</code> / <code>qdrant-0</code> / <code>redis-0</code> / <code>ui</code></td><td class="num">30Mi / 33Mi / 6Mi / 7Mi</td><td class="num">25–100m / 48–192Mi</td><td class="num">150–500m / 128–512Mi</td><td>Node total: 415m CPU (6%), 2803Mi Mem (47%)</td></tr>
+  <thead>
+    <tr><th>Pod / Workload</th><th class="num">Measured CPU / Mem</th><th class="num">Request (CPU / Mem)</th><th class="num">Limit (CPU / Mem)</th><th>Verified Live Function</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>scorer</code> (active GGUF inference)</td><td class="num">2664m / 1045Mi</td><td class="num">250m / 1Gi</td><td class="num">4000m / 2Gi</td><td>Q4_K_M GGUF serving; 6/6 dimensions, 0 fallbacks</td></tr>
+    <tr><td><code>analyst</code> (M7) / <code>kb</code> (M6)</td><td class="num">3m / 143Mi &bull; 3m / 140Mi</td><td class="num">75m / 160Mi &bull; 100m / 192Mi</td><td class="num">350m / 384Mi &bull; 500m / 512Mi</td><td>1,782-card hybrid index &amp; niche gap clustering</td></tr>
+    <tr><td><code>gateway</code> (&times;2) / <code>verdict</code> (&times;2)</td><td class="num">2m / 84,75Mi &bull; 2m / 50,46Mi</td><td class="num">100m / 128Mi &bull; 50m / 96Mi</td><td class="num">500m / 384Mi &bull; 250m / 256Mi</td><td>HPA 2–5 replicas, rollback verified, Calico egress blocked</td></tr>
+    <tr><td><code>tool-layer</code> (M5) / <code>orchestrator</code> (M3)</td><td class="num">2m / 54Mi &bull; 2m / 49Mi</td><td class="num">50–75m / 96–128Mi</td><td class="num">300–400m / 256–320Mi</td><td>Sole internet egress (<code>4,501 B</code>), SSE state machine</td></tr>
+    <tr><td><code>critic</code> / <code>agentops</code> / <code>scouts</code> / <code>ideation</code> / <code>validators</code></td><td class="num">2m / 47–49Mi each</td><td class="num">50m / 96Mi each</td><td class="num">250–300m / 256Mi</td><td>Guardrails, trace/drift API, debate, 4x validators</td></tr>
+    <tr><td><code>postgres-0</code> / <code>qdrant-0</code> / <code>redis-0</code> / <code>ui</code></td><td class="num">30Mi / 33Mi / 6Mi / 7Mi</td><td class="num">25–100m / 48–192Mi</td><td class="num">150–500m / 128–512Mi</td><td>14 tables, vector store PVC, X-Cache HIT, Nginx (:8080)</td></tr>
+  </tbody>
 </table>
 
-<h2>6. CI/CD, Known Limits &amp; Next Steps</h2>
-<ul>
-  <li><strong>CI/CD:</strong> Protected <code>main</code> requires 1 reviewer approval + GitHub Actions <code>lint-and-test</code> (<code>ruff</code>, <code>mypy</code>, <code>pytest</code> suite including <code>eval/k8s</code>, <code>eval/retrieval</code>, and <code>eval/behaviour</code>, plus UI <code>tsc</code> + 7 Vitest component tests) + <code>docker-build-scan</code> (14 SHA-pinned Trivy scans, 0 Critical CVEs) + SonarCloud &amp; GitGuardian. <code>Jenkinsfile</code> polls SCM every 2m, builds SHA-tagged images, deploys to <code>kind</code>, smoke-tests, and runs nightly K8s evaluation.</li>
-  <li><strong>Known Limits &amp; Next Steps:</strong> (1) Single-node local <code>kind</code> cluster provides dev HA for stateless deployments rather than multi-AZ storage failover; (2) M10 live GGUF serving runs Q4_K_M on host CPU (6 serialized dimensions completed end-to-end in <code>377.15s</code> on a 4-core laptop CPU with <code>1045Mi</code> RSS and short-lived gateway DB sessions to avoid idle connection timeouts); adding GPU node scheduling cuts inference latency ~10&times;; (3) deploying containerised apps surfaced real integration issues (PostgreSQL parent/child <code>flush()</code> order, async session lifetime across long workflows, musl vs glibc <code>llama-cpp-python</code> wheels resolved via Alpine, Qdrant permissions) &mdash; all fixed and verified live. Next: GPU node pool for M10 and external secret manager (Vault).</li>
-</ul>
+<!-- ==================== SECTION 8 ==================== -->
+<h2>8. Architecture Decisions, Known Limits &amp; Next Steps</h2>
+<table>
+  <thead>
+    <tr><th style="width:13%;">ADR File</th><th style="width:31%;">Decision Summary</th><th style="width:56%;">Measured Rationale &amp; Trade-Off</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>decisions/001</code></td><td>Deterministic Verdict Engine (<code>M11</code>)</td><td>Guarantees repeatability (matched §5.4 worked example), PR unit testability, and zero-code §10 tuning (+13.3% accuracy, 0 false-GO) at &lt;5 ms latency.</td></tr>
+    <tr><td><code>decisions/002</code></td><td>Hybrid Search + Reranking (<code>M6</code>)</td><td>Fixes vector misses on exact tool names (&ldquo;hoppscotch&rdquo;, &ldquo;Weavon&rdquo;), raising MRR <code>0.96 &rarr; 1.00</code> on 25 queries for ~15 MB RAM.</td></tr>
+    <tr><td><code>decisions/003</code></td><td>QLoRA GGUF + Fallback (<code>M10</code>)</td><td>Cuts MAE <code>0.900 &rarr; 0.303</code> with 100% citation validity locally on CPU ($0/score), guarded by 1 retry + Gemini/Groq fallback.</td></tr>
+  </tbody>
+</table>
+<p style="font-size:7.6pt;"><em>Supporting Deliverables:</em> Complete AI-Usage Log in <code>docs/ai_usage_log.md</code> and signed Git-matched team ledger in <code>docs/contribution_table.md</code>.</p>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Known Limits</h3>
+    <ul>
+      <li><strong>Single-Node Local Cluster:</strong> <code>kind</code> demonstrates stateless HA (2 gateway/verdict replicas + HPA), not multi-node or multi-AZ storage failover.</li>
+      <li><strong>CPU Inference Latency:</strong> Q4_K_M runs ~38–47 s warm per rubric call on a 4-core laptop CPU (~3.9 min for Discover); short DB sessions prevent idle timeouts.</li>
+      <li><strong>Differentiation Feature Shortcut:</strong> Fine-tuned adapter under-scores <code>gap_evidence_count=0</code> non-clones (&sect;5 failure case).</li>
+      <li><strong>External Scrape Fragility:</strong> Live <code>scout-yc</code> CronJob depends on upstream HTML/API changes vs. pinned JSONL snapshot stability.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Next Steps</h3>
+    <ul>
+      <li>Schedule <code>deployment/scorer</code> on a GPU node pool (T4/L4) with vLLM/CUDA llama.cpp to cut scoring latency ~10&times;.</li>
+      <li>Expand <code>jobs/finetune/build_dataset.py</code> with balanced zero-gap moderate-differentiation examples and re-export LoRA v2.</li>
+      <li>Sync live CronJob ingested cards directly into Qdrant collections via background worker rather than snapshot rebuilds.</li>
+      <li>Replace K8s static <code>Secrets</code> YAML with External Secrets Operator / HashiCorp Vault and full Prometheus + Alertmanager rules.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ==================== APPENDIX A: SCREENSHOTS ==================== -->
+<div class="appendix-start">
+  <div class="appendix-banner">
+    <h2 style="margin:0 0 3px;background:none;border-left:none;border-bottom:none;padding:0;color:#1e3a8a;">Appendix A — Submission Verification Screenshots (Excluded from 10-Page Report Limit per Spec &sect;6.2)</h2>
+    <div style="font-size:7.9pt;color:#334155;">All 28 verification screenshots mapped directly to <code>Project.pdf</code> Section 6.3 and <code>docs/screenshot_checklist.md</code> with one-line captions.</div>
+  </div>
+
+  <h3>A.1 GitHub Governance, Pull Request Checks &amp; Merge Conflict Resolution</h3>
+  <div class="shot-grid">
+    <figure class="shot">
+      <img src="screenshots/fig01_ruleset_main.png" alt="Protected main branch ruleset" />
+      <figcaption><strong>Figure A.1:</strong> Protected <code>main</code> ruleset requiring pull requests, approving reviews, required status checks, deletion block, and no force pushes.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/fig02_pr_failed_check.png" alt="Failing GitHub Actions Trivy scan" />
+      <figcaption><strong>Figure A.2:</strong> GitHub Actions blocking merge when <code>docker-build-scan</code> failed and approving review was pending.</figcaption>
+    </figure>
+  </div>
+  <div class="shot-grid">
+    <figure class="shot">
+      <img src="screenshots/fig03_pr_required_checks_passed.png" alt="Green required GitHub Actions checks" />
+      <figcaption><strong>Figure A.3:</strong> Required PR checks (<code>lint-and-test</code> + <code>docker-build-scan</code>) and GitGuardian passing green on feature branch PR.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/fig04_pr_approved_merged.png" alt="Peer review approval and merge into main" />
+      <figcaption><strong>Figure A.4:</strong> Peer review approval and merge into <code>main</code> completed by team reviewer <code>sarim751</code>.</figcaption>
+    </figure>
+  </div>
+  <div class="shot-grid">
+    <figure class="shot">
+      <img src="screenshots/fig05_merge_conflict_pr.png" alt="GitHub PR reporting merge conflict on README.md" />
+      <figcaption><strong>Figure A.5:</strong> Deliberate merge-conflict PR highlighting overlapping edits in <code>README.md</code> requiring resolution prior to merge.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/fig06_merge_conflict_markers.png" alt="Git conflict markers in README.md" />
+      <figcaption><strong>Figure A.6:</strong> In-editor Git conflict markers resolved in the PR branch before re-running CI and merging.</figcaption>
+    </figure>
+  </div>
+
+  <h3>A.2 Jenkins Delivery Pipeline (<code>Jenkinsfile</code>)</h3>
+  <div class="shot-grid">
+    <figure class="shot">
+      <img src="screenshots/fig07_jenkins_failed_runs.png" alt="Failing Jenkins pipeline runs before kubeconfig credential fix" />
+      <figcaption><strong>Figure A.7:</strong> Early failing Jenkins builds (#1, #3) captured prior to configuring <code>idea-validator-kubeconfig</code> credential.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/fig08_jenkins_build_running.png" alt="Jenkins pipeline active build #4 executing" />
+      <figcaption><strong>Figure A.8:</strong> Active Jenkins delivery run (#4) executing multi-service build, push, and Kubernetes rollout stages.</figcaption>
+    </figure>
+  </div>
+  <figure class="shot solo">
+    <img src="screenshots/fig09_jenkins_green_run.png" alt="Successful green Jenkins build #4" />
+    <figcaption><strong>Figure A.9:</strong> Green Jenkins delivery build (#4) succeeding from Git commit checkout through cluster deployment and smoke checks.</figcaption>
+  </figure>
+
+  <h3>A.3 Kubernetes Cluster, Rolling Rollback &amp; Calico NetworkPolicy Enforcement</h3>
+  <div class="shot-grid">
+    <figure class="shot">
+      <img src="screenshots/fig10_kubectl_get_pods.png" alt="kubectl get pods in idea-validator namespace" />
+      <figcaption><strong>Figure A.10:</strong> Workloads deployed across namespace <code>idea-validator</code> on <code>kind</code> control-plane alongside completed migration/eval jobs.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/fig11_kubectl_rollout_rollback.png" alt="kubectl rollout undo gateway rollback demonstration" />
+      <figcaption><strong>Figure A.11:</strong> Bad release rollback test: <code>kubectl rollout undo deployment/gateway</code> restoring healthy replicas cleanly.</figcaption>
+    </figure>
+  </div>
+  <figure class="shot solo">
+    <img src="screenshots/fig12_calico_networkpolicy.png" alt="verify-network-policy.ps1 output showing Calico isolation" />
+    <figcaption><strong>Figure A.12:</strong> Calico NetworkPolicy proof: <code>deployment/verdict</code> blocked (<code>Errno 101</code>) while <code>deployment/tool-layer</code> (M5) reaches internet (<code>4,501 B</code>).</figcaption>
+  </figure>
+
+  <h3>A.4 Interactive Web UI &amp; End-to-End User Flows (U1–U10 &amp; M13 Dashboard)</h3>
+  <div class="shot-grid">
+    <figure class="shot">
+      <img src="screenshots/fig13_ui_register.png" alt="Web UI registration screen" />
+      <figcaption><strong>Figure A.13:</strong> IdeaGate landing &amp; account registration screen showcasing M1–M14 capabilities and theme switcher.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/fig14_ui_signin.png" alt="Web UI sign-in screen" />
+      <figcaption><strong>Figure A.14:</strong> Authenticated workspace login screen with demo student credential helper.</figcaption>
+    </figure>
+  </div>
+  <div class="shot-grid">
+    <figure class="shot">
+      <img src="screenshots/fig15_ui_profile_cache.png" alt="Student profile view with X-Cache HIT badge" />
+      <figcaption><strong>Figure A.15:</strong> Student Profile (U1) displaying 360h capacity, skill pills, goal weights, Profile v4, and live Redis <code>X-Cache: HIT</code> badge.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/fig16_ui_discover.png" alt="Discover view ranked proposals and live SSE progress" />
+      <figcaption><strong>Figure A.16:</strong> Discover Ideas (U2/U3) showing live SSE progress steps and 4 gap-ranked candidates (<code>GO</code> &amp; <code>NO-GO</code> duplicate gate).</figcaption>
+    </figure>
+  </div>
+  <div class="shot-grid">
+    <figure class="shot">
+      <img src="screenshots/fig17_ui_validate_go.png" alt="Validate VerdictCard GO with ScoreRing, RadarChart, and Hard Gates" />
+      <figcaption><strong>Figure A.17:</strong> Validate VerdictCard (U6) rendering ScoreRing (<code>81.5</code> GO STABLE), 6-axis RadarChart, and all 4 passing Hard Gates.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/fig18_ui_validate_clarify.png" alt="Clarifying Question U5 prompt on vague idea" />
+      <figcaption><strong>Figure A.18:</strong> Clarifying Question (U5) pausing validation on vague input (&ldquo;DevTool Helper&rdquo;) with targeted prompt and SSE log.</figcaption>
+    </figure>
+  </div>
+  <div class="shot-grid">
+    <figure class="shot">
+      <img src="screenshots/fig19_ui_validate_budget_u4.png" alt="Budget Approval Gate U4 prompt" />
+      <figcaption><strong>Figure A.19:</strong> Budget Approval gate (U4) pausing before deep search above cap (<code>$0.0600</code> projected cost) for user decision.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/fig20_ui_validate_insufficient_u10.png" alt="INSUFFICIENT_EVIDENCE verdict card with 6 dimension scores and citations" />
+      <figcaption><strong>Figure A.20:</strong> Deterministic abstention (U10) on failing Evidence/Feasibility gates showing 6 dimension scores with clickable KB evidence links.</figcaption>
+    </figure>
+  </div>
+  <div class="shot-grid">
+    <figure class="shot">
+      <img src="screenshots/fig21_ui_validate_whatif_u7.png" alt="What Would Make This GO U7 action buttons for Version 3" />
+      <figcaption><strong>Figure A.21:</strong> Actionable What-If simulator (U7) listing minimal score raises to reach <code>GO (STABLE)</code> and apply next version.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/fig22_ui_validate_guardrail_m12.png" alt="M12 Guardrail prompt injection block" />
+      <figcaption><strong>Figure A.22:</strong> M12 Critic input rail instantaneously blocking a prompt-injection payload (<code>injection:ignore_instructions</code>).</figcaption>
+    </figure>
+  </div>
+  <div class="shot-grid">
+    <figure class="shot">
+      <img src="screenshots/fig23_ui_history_compare.png" alt="History table, stored versions, and 6-dimension RadarChart comparison" />
+      <figcaption><strong>Figure A.23:</strong> Idea History &amp; Versions (U9) with Postgres audit hashes and 6-dimension RadarChart + delta comparison table.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/fig24_agenticops_dashboard.png" alt="AgenticOps KPI cards and average agent latency bars" />
+      <figcaption><strong>Figure A.24:</strong> AgenticOps Dashboard (M13) displaying Cost/Verdict (<code>$0.0006</code>), Cache Hit Rate, Fallbacks, 47 Runs/1 Approval, and agent latency.</figcaption>
+    </figure>
+  </div>
+  <figure class="shot solo">
+    <img src="screenshots/fig25_agenticops_drift_trace.png" alt="AgenticOps drift report and step-by-step JSONL trace" />
+    <figcaption><strong>Figure A.25:</strong> AgenticOps Corpus Drift Report (<code>1,782</code> cards, <code>Freshness: OK</code>, TVD <code>0.1074</code>) and expanded step-by-step JSONL trace table.</figcaption>
+  </figure>
+
+  <h3>A.5 Hybrid Retrieval Gate &amp; Kaggle QLoRA Fine-Tuning Evaluation</h3>
+  <figure class="shot solo">
+    <img src="screenshots/fig26_retrieval_quality_gate.png" alt="pytest retrieval quality gate output" />
+    <figcaption><strong>Figure A.26:</strong> Retrieval quality gate passing on 25 queries over 1,782 cards (<code>Hybrid+Rerank R@5=1.0, MRR=1.0</code> vs. <code>Vector MRR=0.96</code>).</figcaption>
+  </figure>
+  <div class="shot-grid">
+    <figure class="shot">
+      <img src="screenshots/fig27_finetune_comparison_metrics.png" alt="Base vs Fine-Tuned vs Hosted evaluation metrics JSON" />
+      <figcaption><strong>Figure A.27:</strong> 60-example held-out evaluation table metrics comparing Base (MAE <code>0.900</code>), Fine-Tuned Merged (MAE <code>0.303</code>, <code>100%</code> real EvIDs), and Hosted Groq (<code>1.108</code>).</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/fig28_finetune_sample_failures.png" alt="Sample failure cases in fine-tuning evaluation JSON" />
+      <figcaption><strong>Figure A.28:</strong> Inspected failure cases from <code>finetune_eval_results.json</code> documenting Base, Fine-Tuned (#21/#23/#26), and Hosted error modes.</figcaption>
+    </figure>
+  </div>
+</div>
 
 </body>
 </html>
