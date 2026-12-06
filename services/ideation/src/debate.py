@@ -82,7 +82,7 @@ def _ideate_from_evidence(
             break
         niche = niche_names[idx % len(niche_names)]
         snippet = re.sub(r"\s+", " ", ev.quote).strip()
-        short_focus = " ".join(snippet.split()[:6]).rstrip(".,;:")
+        short_focus = " ".join(snippet.split()[:6]).strip(".,;:- ") or "Workflow Automation"
         title = f"{niche.title()} Gap-Solver: {short_focus} ({skills_str})"[:120]
         if round_num > 1:
             title = f"Focused {niche.title()} MVP: {short_focus}"[:120]

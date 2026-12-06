@@ -77,7 +77,7 @@ class LlamaCppBackend:
                 {"role": "user", "content": user_prompt},
             ],
             temperature=0.0,
-            max_tokens=110,
+            max_tokens=180,
             stop=["\n\n", "<|im_end|>"],
         )
         elapsed = time.perf_counter() - t0
