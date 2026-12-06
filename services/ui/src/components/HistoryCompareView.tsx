@@ -90,8 +90,11 @@ export function HistoryCompareView({ token }: Readonly<Props>) {
   return (
     <div>
       <div className="card">
-        <div className="row-between" style={{ marginBottom: 12 }}>
-          <h2 style={{ margin: 0 }}>Idea History &amp; Versions (U9)</h2>
+        <div className="view-header">
+          <div>
+            <div className="eyebrow">M2 Postgres Persistence</div>
+            <h2 style={{ margin: 0 }}>Idea History &amp; Versions (U9)</h2>
+          </div>
           <button type="button" onClick={() => void loadIdeas()}>
             <RefreshCw size={14} aria-hidden="true" />
             <span>Refresh</span>
@@ -101,51 +104,58 @@ export function HistoryCompareView({ token }: Readonly<Props>) {
         {ideas.length === 0 ? (
           <p className="muted">No saved ideas yet. Run Validate to create your first idea.</p>
         ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>Title</th>
-                <th>Source</th>
-                <th>Latest Version</th>
-                <th>Verdict</th>
-                <th>Score</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ideas.map((item) => (
-                <tr key={item.id}>
-                  <td>{item.title}</td>
-                  <td>{item.source}</td>
-                  <td>v{item.latest_version}</td>
-                  <td>{item.latest_verdict ?? "—"}</td>
-                  <td>{item.latest_score !== null ? item.latest_score.toFixed(1) : "—"}</td>
-                  <td>
-                    <button type="button" onClick={() => void handleInspectVersions(item.id)}>
-                      View Versions
-                    </button>
-                  </td>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Source</th>
+                  <th>Latest Version</th>
+                  <th>Verdict</th>
+                  <th>Score</th>
+                  <th>Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {ideas.map((item) => (
+                  <tr key={item.id}>
+                    <td>{item.title}</td>
+                    <td>{item.source}</td>
+                    <td className="mono-num">v{item.latest_version}</td>
+                    <td>{item.latest_verdict ?? "—"}</td>
+                    <td className="mono-num">
+                      {item.latest_score !== null ? item.latest_score.toFixed(1) : "—"}
+                    </td>
+                    <td>
+                      <button type="button" onClick={() => void handleInspectVersions(item.id)}>
+                        View Versions
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 
       {versions.length > 0 && (
         <div className="card">
+          <div className="eyebrow">Version Audit Trail</div>
           <h3 style={{ marginTop: 0 }}>Stored Versions</h3>
           {versions.map((v) => (
-            <div key={v.id} style={{ padding: "8px 0", borderBottom: "1px solid var(--border)" }}>
-              <strong>v{v.version}</strong> · <code>{v.text_hash}</code> — {v.text}
+            <div key={v.id} style={{ padding: "9px 0", borderBottom: "1px solid var(--border)" }}>
+              <strong className="mono-num">v{v.version}</strong> · <code>{v.text_hash}</code> —{" "}
+              {v.text}
             </div>
           ))}
         </div>
       )}
 
       <div className="card">
+        <div className="eyebrow">Multi-Dimensional Benchmark</div>
         <h3 style={{ marginTop: 0 }}>Compare Two Ideas Across Six Dimensions (U9)</h3>
-        <div className="row-gap" style={{ marginBottom: 14 }}>
+        <div className="row-gap" style={{ marginBottom: 16 }}>
           <select value={ideaA} onChange={(e) => setIdeaA(e.target.value)} style={{ flex: 1 }}>
             <option value="">Select Idea A</option>
             {ideas.map((i) => (
@@ -179,34 +189,40 @@ export function HistoryCompareView({ token }: Readonly<Props>) {
               <RadarChart series={compareSeries} size={265} />
             </div>
 
-            <table data-testid="compare-table">
-              <thead>
-                <tr>
-                  <th>Dimension</th>
-                  <th>
-                    {comparison.idea_a_title} ({comparison.idea_a_verdict ?? "N/A"})
-                  </th>
-                  <th>
-                    {comparison.idea_b_title} ({comparison.idea_b_verdict ?? "N/A"})
-                  </th>
-                  <th>Delta (A - B)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {comparison.dimensions.map((d) => (
-                  <tr key={d.dimension}>
-                    <td>{d.dimension}</td>
-                    <td>{d.idea_a_score !== null ? d.idea_a_score.toFixed(1) : "—"}</td>
-                    <td>{d.idea_b_score !== null ? d.idea_b_score.toFixed(1) : "—"}</td>
-                    <td>
-                      <span className={deltaBadgeClass(d.delta)}>
-                        {d.delta !== null ? d.delta.toFixed(1) : "—"}
-                      </span>
-                    </td>
+            <div className="table-wrap">
+              <table data-testid="compare-table">
+                <thead>
+                  <tr>
+                    <th>Dimension</th>
+                    <th>
+                      {comparison.idea_a_title} ({comparison.idea_a_verdict ?? "N/A"})
+                    </th>
+                    <th>
+                      {comparison.idea_b_title} ({comparison.idea_b_verdict ?? "N/A"})
+                    </th>
+                    <th>Delta (A - B)</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {comparison.dimensions.map((d) => (
+                    <tr key={d.dimension}>
+                      <td>{d.dimension}</td>
+                      <td className="mono-num">
+                        {d.idea_a_score !== null ? d.idea_a_score.toFixed(1) : "—"}
+                      </td>
+                      <td className="mono-num">
+                        {d.idea_b_score !== null ? d.idea_b_score.toFixed(1) : "—"}
+                      </td>
+                      <td>
+                        <span className={`${deltaBadgeClass(d.delta)} mono-num`}>
+                          {d.delta !== null ? d.delta.toFixed(1) : "—"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </div>

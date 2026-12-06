@@ -127,8 +127,11 @@ export function ValidateView({ token, initialRun = null }: Readonly<Props>) {
   return (
     <div>
       <div className="card">
-        <div className="row-between" style={{ marginBottom: 10 }}>
-          <h2 style={{ margin: 0 }}>Validate Your Idea (U4, U5, U6, U7, U8, U10)</h2>
+        <div className="view-header">
+          <div>
+            <div className="eyebrow">M9 Parallel Validators + M11 Verdict</div>
+            <h2 style={{ margin: 0 }}>Validate Your Idea (U4, U5, U6, U7, U8, U10)</h2>
+          </div>
           <div className="row-gap">
             {VALIDATE_PRESETS.map((p) => (
               <button
@@ -211,7 +214,7 @@ export function ValidateView({ token, initialRun = null }: Readonly<Props>) {
         <motion.div
           className="card alert alert-warn"
           data-testid="clarifying-question-box"
-          initial={{ opacity: 0, scale: 0.98 }}
+          initial={{ opacity: 0, scale: 0.985 }}
           animate={{ opacity: 1, scale: 1 }}
         >
           <div className="row-gap" style={{ marginBottom: 6 }}>
@@ -239,7 +242,7 @@ export function ValidateView({ token, initialRun = null }: Readonly<Props>) {
         <motion.div
           className="card alert alert-warn"
           data-testid="budget-approval-box"
-          initial={{ opacity: 0, scale: 0.98 }}
+          initial={{ opacity: 0, scale: 0.985 }}
           animate={{ opacity: 1, scale: 1 }}
         >
           <div className="row-gap" style={{ marginBottom: 6 }}>
@@ -249,7 +252,9 @@ export function ValidateView({ token, initialRun = null }: Readonly<Props>) {
           <p style={{ margin: "0 0 6px" }}>{runState.approval_prompt.reason}</p>
           <p style={{ margin: "0 0 10px" }}>
             Estimated projected cost:{" "}
-            <strong>${runState.approval_prompt.estimated_cost_usd.toFixed(4)}</strong>
+            <strong className="mono-num">
+              ${runState.approval_prompt.estimated_cost_usd.toFixed(4)}
+            </strong>
           </p>
           <div className="row-gap">
             <button

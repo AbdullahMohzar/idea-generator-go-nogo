@@ -1,7 +1,8 @@
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { Compass, Sparkles } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { apiClient } from "../api/client";
+import { expandPanel, fadeUpItem, staggerContainer } from "../motion/variants";
 import type { RunEvent, RunState } from "../types/api";
 import { LiveProgressPanel } from "./LiveProgressPanel";
 import { VerdictCard } from "./VerdictCard";
@@ -43,8 +44,11 @@ export function DiscoverView({ token }: Readonly<Props>) {
   return (
     <div>
       <div className="card">
-        <div className="row-between" style={{ marginBottom: 8 }}>
-          <h2 style={{ margin: 0 }}>Discover Ideas (U2)</h2>
+        <div className="view-header">
+          <div>
+            <div className="eyebrow">M7 + M8 Ideation Debate</div>
+            <h2 style={{ margin: 0 }}>Discover Ideas (U2)</h2>
+          </div>
           <div className="row-gap">
             {NICHE_CHIPS.map((chip) => (
               <button
@@ -58,7 +62,7 @@ export function DiscoverView({ token }: Readonly<Props>) {
             ))}
           </div>
         </div>
-        <p className="muted">
+        <p className="muted" style={{ marginTop: 0 }}>
           Proposes project ideas fitted to your saved profile and gaps in the 1,782-card KB, debated
           by Ideator, Gap Analyst, and Skeptic.
         </p>
@@ -87,18 +91,22 @@ export function DiscoverView({ token }: Readonly<Props>) {
 
       {runState && runState.discover_results.length > 0 && (
         <div className="card">
-          <div className="row-gap" style={{ marginBottom: 12 }}>
+          <div className="eyebrow">Validated Candidates</div>
+          <div className="row-gap" style={{ marginBottom: 14 }}>
             <Sparkles size={17} aria-hidden="true" />
             <h3 style={{ margin: 0 }}>Ranked Discover Results</h3>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <motion.div
+            style={{ display: "flex", flexDirection: "column", gap: 10 }}
+            variants={staggerContainer}
+            initial="hidden"
+            animate="visible"
+          >
             {runState.discover_results.map((item, idx) => (
               <motion.div
                 key={item.candidate_id}
                 className="card-subtle"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: idx * 0.05 }}
+                variants={fadeUpItem}
               >
                 <div className="row-between">
                   <div>
@@ -108,7 +116,7 @@ export function DiscoverView({ token }: Readonly<Props>) {
                     <span className="muted">({item.niche})</span>
                   </div>
                   <div className="row-gap">
-                    <span className="badge badge-cache">
+                    <span className="badge badge-cache mono-num">
                       {item.verdict.verdict} · {item.verdict.score.toFixed(1)}
                     </span>
                     <button
@@ -127,17 +135,25 @@ export function DiscoverView({ token }: Readonly<Props>) {
                 <p className="muted" style={{ margin: "4px 0 0" }}>
                   {item.short_reason}
                 </p>
-                {selectedCandidate === item.candidate_id && (
-                  <div style={{ marginTop: 12 }}>
-                    <VerdictCard
-                      verdict={item.verdict}
-                      evidenceItems={runState.evidence_items}
-                    />
-                  </div>
-                )}
+                <AnimatePresence>
+                  {selectedCandidate === item.candidate_id && (
+                    <motion.div
+                      style={{ marginTop: 12, overflow: "hidden" }}
+                      initial={expandPanel.initial}
+                      animate={expandPanel.animate}
+                      exit={expandPanel.exit}
+                      transition={expandPanel.transition}
+                    >
+                      <VerdictCard
+                        verdict={item.verdict}
+                        evidenceItems={runState.evidence_items}
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       )}
     </div>

@@ -58,17 +58,18 @@ export function ProfileView({
 
   return (
     <div className="card">
-      <div className="row-between" style={{ marginBottom: 14 }}>
+      <div className="view-header">
         <div>
+          <div className="eyebrow">M2 Constraints &amp; Redis Cache</div>
           <h2 style={{ margin: 0 }}>Student Profile (U1)</h2>
           <p className="muted" style={{ margin: "4px 0 0" }}>
             Total team capacity: <strong>{totalHours.toFixed(0)} hours</strong> · Profile{" "}
-            <strong>v{profile.profile_version}</strong>
+            <strong className="mono-num">v{profile.profile_version}</strong>
           </p>
         </div>
         <div className="row-gap">
           {cacheHeader && (
-            <span className="badge badge-cache">
+            <span className="badge badge-cache mono-num">
               <Zap size={12} aria-hidden="true" />
               <span>X-Cache: {cacheHeader}</span>
             </span>
@@ -81,7 +82,7 @@ export function ProfileView({
       </div>
 
       {skillChips.length > 0 && (
-        <div className="row-gap" style={{ marginBottom: 14 }}>
+        <div className="row-gap" style={{ marginBottom: 16 }}>
           {skillChips.map((sk) => (
             <span key={sk} className="badge badge-cache">
               {sk}

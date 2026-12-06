@@ -9,6 +9,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { expandPanel, fadeUpItem, staggerContainer } from "../motion/variants";
 import type {
   DimensionName,
   EvidenceItem,
@@ -84,12 +85,13 @@ export function VerdictCard({
       data-testid="verdict-card"
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="row-between" style={{ marginBottom: 16 }}>
-        <div className="row-gap" style={{ gap: 16 }}>
+        <div className="row-gap" style={{ gap: 18 }}>
           <ScoreRing score={verdict.score} verdict={verdict.verdict} />
           <div>
+            <div className="eyebrow">Deterministic M11 Verdict</div>
             <div className="row-gap" style={{ marginBottom: 8 }}>
               <span className={verdictBadgeClass(verdict.verdict)} style={{ fontSize: "0.95rem" }}>
                 {verdict.verdict}
@@ -109,7 +111,7 @@ export function VerdictCard({
               )}
               <span className="badge badge-cache">Version {verdict.version}</span>
             </div>
-            <div className="muted">
+            <div className="muted mono-num">
               Score: <strong>{verdict.score.toFixed(1)} / 100</strong> · Confidence:{" "}
               <strong>{(verdict.confidence * 100).toFixed(0)}%</strong> · Engine{" "}
               <code>{verdict.versions.engine}</code>
@@ -124,7 +126,9 @@ export function VerdictCard({
           instead of guessing.
         </div>
       ) : (
-        <p style={{ marginTop: 0, fontSize: "0.95rem" }}>{verdict.reason}</p>
+        <p style={{ marginTop: 0, marginBottom: 16, fontSize: "0.95rem", lineHeight: 1.55 }}>
+          {verdict.reason}
+        </p>
       )}
 
       {verdict.stability === "BORDERLINE" && verdict.sensitivity.flips.length > 0 && (
@@ -141,7 +145,7 @@ export function VerdictCard({
         </motion.div>
       )}
 
-      <div className="grid-2" style={{ alignItems: "center", marginBottom: 18 }}>
+      <div className="grid-2" style={{ alignItems: "center", marginBottom: 20 }}>
         <div className="card-subtle" style={{ display: "flex", justifyContent: "center" }}>
           <RadarChart
             series={[
@@ -156,12 +160,24 @@ export function VerdictCard({
         </div>
 
         <div>
-          <h4 style={{ marginTop: 0 }}>Hard Gates</h4>
-          <div className="grid-2" style={{ gap: 10 }}>
+          <div className="eyebrow">Safety &amp; Constraint Checks</div>
+          <h4 style={{ marginTop: 0, marginBottom: 10 }}>Hard Gates</h4>
+          <motion.div
+            className="grid-2"
+            style={{ gap: 10 }}
+            variants={staggerContainer}
+            initial="hidden"
+            animate="visible"
+          >
             {Object.entries(verdict.gates).map(([gateName, gate]) => {
               const passed = gate.status === "pass";
               return (
-                <div key={gateName} className="card-subtle" style={{ padding: 10 }}>
+                <motion.div
+                  key={gateName}
+                  className="card-subtle"
+                  style={{ padding: 11 }}
+                  variants={fadeUpItem}
+                >
                   <div className="row-between">
                     <strong style={{ textTransform: "capitalize" }}>{gateName}</strong>
                     <span className={passed ? "badge badge-go" : "badge badge-nogo"}>
@@ -176,34 +192,40 @@ export function VerdictCard({
                   <p className="muted" style={{ margin: "6px 0 0", fontSize: "0.8rem" }}>
                     {gate.reason}
                   </p>
-                </div>
+                </motion.div>
               );
             })}
-          </div>
+          </motion.div>
         </div>
       </div>
 
-      <h4>Six Scored Dimensions (with Evidence &amp; Challenge)</h4>
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      <div className="eyebrow">Rubric Evaluation</div>
+      <h4 style={{ marginTop: 0, marginBottom: 10 }}>
+        Six Scored Dimensions (with Evidence &amp; Challenge)
+      </h4>
+      <motion.div
+        style={{ display: "flex", flexDirection: "column", gap: 10 }}
+        variants={staggerContainer}
+        initial="hidden"
+        animate="visible"
+      >
         {verdict.scores.map((dim, idx) => {
           const weight = verdict.weights[dim.dimension] ?? 0;
           return (
             <motion.div
               key={dim.dimension}
               className="card-subtle"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, delay: idx * 0.04 }}
+              variants={fadeUpItem}
             >
               <div className="row-between">
                 <div>
                   <strong>{dim.dimension}</strong>{" "}
-                  <span className="muted">
+                  <span className="muted mono-num">
                     (weight {weight}%, conf {(dim.confidence * 100).toFixed(0)}%, {dim.model})
                   </span>
                 </div>
                 <div className="row-gap">
-                  <strong>{dim.score.toFixed(1)} / 5.0</strong>
+                  <strong className="mono-num">{dim.score.toFixed(1)} / 5.0</strong>
                   {onChallenge && (
                     <button
                       type="button"
@@ -223,10 +245,10 @@ export function VerdictCard({
                   className="bar-fill"
                   initial={{ width: 0 }}
                   animate={{ width: `${(dim.score / 5) * 100}%` }}
-                  transition={{ duration: 0.55, delay: idx * 0.05 }}
+                  transition={{ duration: 0.55, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
                 />
               </div>
-              <p style={{ margin: "4px 0 8px" }}>{dim.reason}</p>
+              <p style={{ margin: "4px 0 8px", lineHeight: 1.5 }}>{dim.reason}</p>
               <div className="row-gap">
                 {dim.evidence_ids.length === 0 ? (
                   <span className="muted">No evidence cited</span>
@@ -260,10 +282,11 @@ export function VerdictCard({
                 {challengeDim === dim.dimension && (
                   <motion.div
                     className="row-gap"
-                    style={{ marginTop: 10 }}
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
+                    style={{ marginTop: 10, overflow: "hidden" }}
+                    initial={expandPanel.initial}
+                    animate={expandPanel.animate}
+                    exit={expandPanel.exit}
+                    transition={expandPanel.transition}
                   >
                     <input
                       style={{ flex: 1 }}
@@ -288,11 +311,12 @@ export function VerdictCard({
             </motion.div>
           );
         })}
-      </div>
+      </motion.div>
 
       {verdict.what_would_make_go.length > 0 && (
-        <div style={{ marginTop: 18 }}>
-          <h4>What Would Make This GO? (U7)</h4>
+        <div style={{ marginTop: 20 }}>
+          <div className="eyebrow">Actionable Simulation</div>
+          <h4 style={{ marginTop: 0, marginBottom: 10 }}>What Would Make This GO? (U7)</h4>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {verdict.what_would_make_go.map((opt) => (
               <div
@@ -303,7 +327,7 @@ export function VerdictCard({
                   <Sparkles size={15} aria-hidden="true" />
                   <span>{opt.change}</span>
                   <ArrowRight size={14} aria-hidden="true" />
-                  <strong>
+                  <strong className="mono-num">
                     {opt.new_verdict} ({opt.new_score.toFixed(1)}, {opt.new_stability})
                   </strong>
                 </div>

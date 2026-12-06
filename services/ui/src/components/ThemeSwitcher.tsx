@@ -6,11 +6,11 @@ export function ThemeSwitcher() {
 
   return (
     <fieldset
-      className="theme-bar"
-      aria-label="Theme selector"
+      className="theme-switcher-compact"
+      aria-label="Theme and backdrop selector"
       style={{ border: 0, padding: 0, margin: 0 }}
     >
-      <div className="theme-pills">
+      <div className="theme-dot-group">
         {THEME_LIST.map((item) => {
           const active = item.id === themeId;
           return (
@@ -19,16 +19,17 @@ export function ThemeSwitcher() {
               type="button"
               data-testid={`theme-btn-${item.id}`}
               aria-pressed={active}
-              className={active ? "theme-pill active" : "theme-pill"}
+              aria-label={`Switch to ${item.label} theme`}
+              className={active ? "theme-dot-btn active" : "theme-dot-btn"}
               onClick={() => setThemeId(item.id)}
-              title={`Switch to ${item.label} theme`}
+              title={`${item.label} theme`}
             >
               <span
                 className="theme-swatch"
                 style={{ backgroundColor: item.swatch }}
                 aria-hidden="true"
               />
-              <span>{item.label}</span>
+              <span className="theme-dot-label">{item.label}</span>
             </button>
           );
         })}
@@ -38,12 +39,13 @@ export function ThemeSwitcher() {
         type="button"
         data-testid="toggle-3d-btn"
         aria-pressed={enable3D}
-        className={enable3D ? "theme-pill active" : "theme-pill"}
+        aria-label="Toggle 3D WebGL backdrop"
+        className={enable3D ? "fx-toggle-btn active" : "fx-toggle-btn"}
         onClick={() => setEnable3D(!enable3D)}
         title="Toggle interactive 3D WebGL backdrop"
       >
-        <Sparkles size={14} aria-hidden="true" />
-        <span>{enable3D ? "3D On" : "3D Off"}</span>
+        <Sparkles size={13} aria-hidden="true" />
+        <span>3D</span>
       </button>
     </fieldset>
   );
