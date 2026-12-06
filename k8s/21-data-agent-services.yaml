@@ -500,6 +500,7 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
+        fsGroup: 1000
       containers:
         - name: scorer
           image: localhost:5001/scorer:v1
@@ -509,9 +510,21 @@ spec:
           env:
             - name: RUBRICS_DIR
               value: /app/rubrics
+            - name: SCORER_MODEL_PATH
+              value: /models/scorer-qwen25-1.5b-q4_k_m.gguf
+            - name: SCORER_N_THREADS
+              value: "4"
+            - name: OMP_NUM_THREADS
+              value: "4"
+            - name: OMP_WAIT_POLICY
+              value: "PASSIVE"
           envFrom:
             - secretRef:
                 name: app-secrets
+          volumeMounts:
+            - name: model-storage
+              mountPath: /models
+              readOnly: true
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -522,19 +535,25 @@ spec:
               port: 8000
             initialDelaySeconds: 3
             periodSeconds: 10
+            timeoutSeconds: 5
           livenessProbe:
             httpGet:
               path: /health
               port: 8000
             initialDelaySeconds: 10
             periodSeconds: 15
+            timeoutSeconds: 5
           resources:
             requests:
-              cpu: "75m"
-              memory: "128Mi"
+              cpu: "250m"
+              memory: "1Gi"
             limits:
-              cpu: "500m"
-              memory: "384Mi"
+              cpu: "4000m"
+              memory: "2Gi"
+      volumes:
+        - name: model-storage
+          persistentVolumeClaim:
+            claimName: model-pvc
 ---
 apiVersion: v1
 kind: Service

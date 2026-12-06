@@ -61,7 +61,7 @@ class ScorerClient:
             dim_score, fallback_used, _ = await self._local_scorer.score(request)
             return dim_score, fallback_used
 
-        async with httpx.AsyncClient(timeout=30.0) as client:
+        async with httpx.AsyncClient(timeout=600.0) as client:
             resp = await client.post(
                 f"{self._scorer_url}/score",
                 json=request.model_dump(mode="json"),

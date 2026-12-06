@@ -134,7 +134,7 @@ class DownstreamClients:
         return await self._post("ideation", "/challenge", payload)
 
     async def validate_score(self, payload: dict[str, Any]) -> dict[str, Any]:
-        return await self._post("validators", "/validate/score", payload, timeout=35.0)
+        return await self._post("validators", "/validate/score", payload, timeout=660.0)
 
     async def compute_verdict(self, payload: dict[str, Any]) -> dict[str, Any]:
         return await self._post("verdict", "/verdict", payload)

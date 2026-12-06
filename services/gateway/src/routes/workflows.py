@@ -14,8 +14,9 @@ from services.gateway.src.deps import (
     get_container,
     get_current_user_id,
     get_idea_service,
-    get_profile_service,
 )
+from services.gateway.src.repositories.idea_repo import IdeaRepository
+from services.gateway.src.repositories.user_repo import UserRepository
 from services.gateway.src.schemas import CreateIdeaRequest
 from services.gateway.src.services.idea_service import IdeaService
 from services.gateway.src.services.profile_service import ProfileService
@@ -68,7 +69,7 @@ async def _orch_post(
 ) -> dict[str, Any]:
     url = f"{container.settings.orchestrator_url.rstrip('/')}{path}"
     try:
-        async with httpx.AsyncClient(timeout=45.0) as client:
+        async with httpx.AsyncClient(timeout=720.0) as client:
             resp = await client.post(url, json=payload)
             if resp.status_code >= 400:
                 raise HTTPException(status_code=resp.status_code, detail=resp.text)
@@ -98,10 +99,13 @@ async def _proxy_get(base_url: str, path: str) -> Any:
 async def discover(
     payload: PublicDiscoverRequest,
     user_id: str = Depends(get_current_user_id),
-    profile_service: ProfileService = Depends(get_profile_service),
     container: AppContainer = Depends(get_container),
 ) -> dict[str, Any]:
-    profile, _ = await profile_service.get_profile(user_id)
+    async with container.db.session_factory() as session:
+        profile_service = ProfileService(
+            UserRepository(session), container.cache, container.settings
+        )
+        profile, _ = await profile_service.get_profile(user_id)
     return await _orch_post(
         container,
         "/workflows/discover",
@@ -118,15 +122,19 @@ async def discover(
 async def validate(
     payload: PublicValidateRequest,
     user_id: str = Depends(get_current_user_id),
-    profile_service: ProfileService = Depends(get_profile_service),
-    idea_service: IdeaService = Depends(get_idea_service),
     container: AppContainer = Depends(get_container),
 ) -> dict[str, Any]:
-    profile, _ = await profile_service.get_profile(user_id)
-    created = await idea_service.create_idea(
-        user_id,
-        CreateIdeaRequest(title=payload.idea_title, text=payload.idea_text, source="own"),
-    )
+    async with container.db.session_factory() as session:
+        user_repo = UserRepository(session)
+        profile_service = ProfileService(user_repo, container.cache, container.settings)
+        idea_service = IdeaService(
+            IdeaRepository(session), user_repo, container.cache, container.settings
+        )
+        profile, _ = await profile_service.get_profile(user_id)
+        created = await idea_service.create_idea(
+            user_id,
+            CreateIdeaRequest(title=payload.idea_title, text=payload.idea_text, source="own"),
+        )
     orch_payload: dict[str, Any] = {
         "idea_id": created.id,
         "idea_title": payload.idea_title,
@@ -139,12 +147,19 @@ async def validate(
 
     result = await _orch_post(container, "/workflows/validate", orch_payload)
     if result.get("verdict"):
-        await idea_service.save_verdict_for_version(
-            user_id=user_id,
-            idea_id=created.id,
-            version_num=1,
-            verdict=VerdictResult.model_validate(result["verdict"]),
-        )
+        async with container.db.session_factory() as session:
+            idea_service = IdeaService(
+                IdeaRepository(session),
+                UserRepository(session),
+                container.cache,
+                container.settings,
+            )
+            await idea_service.save_verdict_for_version(
+                user_id=user_id,
+                idea_id=created.id,
+                version_num=1,
+                verdict=VerdictResult.model_validate(result["verdict"]),
+            )
     return result
 
 

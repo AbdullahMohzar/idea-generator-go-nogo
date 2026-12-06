@@ -1,10 +1,14 @@
-FROM python:3.12-slim AS build
+FROM python:3.12-alpine AS build
 WORKDIR /app
 COPY services/scorer/requirements.txt .
-RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt \
+    && pip install --no-cache-dir --prefix=/install --only-binary :all: \
+       --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu \
+       llama-cpp-python==0.3.19
 
-FROM python:3.12-slim
-RUN useradd -m app
+FROM python:3.12-alpine
+RUN apk add --no-cache libgomp libstdc++ \
+    && adduser -D -u 1000 app
 WORKDIR /app
 COPY --from=build /install /usr/local
 COPY shared/ ./shared/

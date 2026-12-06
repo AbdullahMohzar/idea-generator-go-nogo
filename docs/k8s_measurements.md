@@ -24,7 +24,7 @@ Measured pod usage (`kubectl -n idea-validator top pods --sort-by=memory`) and c
 | `agentops` | `2m` | `49Mi` | `50m` / `96Mi` | `250m` / `256Mi` |
 | `scouts` | `2m` | `49Mi` | `50m` / `96Mi` | `250m` / `256Mi` |
 | `orchestrator` | `2m` | `49Mi` | `75m` / `128Mi` | `400m` / `320Mi` |
-| `scorer` | `2m` | `48Mi` | `75m` / `128Mi` | `500m` / `384Mi` |
+| `scorer` (active GGUF inference) | `2664m` | `1045Mi` | `250m` / `1Gi` | `4000m` / `2Gi` |
 | `ideation` | `2m` | `48Mi` | `50m` / `96Mi` | `300m` / `256Mi` |
 | `validators` | `2m` | `47Mi` | `50m` / `96Mi` | `300m` / `256Mi` |
 | `qdrant-0` | `1m` | `33Mi` | `100m` / `192Mi` | `500m` / `512Mi` |
@@ -64,3 +64,30 @@ Behaviour checks: {"all_scores_have_evidence_ids": true, "budget_guard_enforced"
 - Executed `kubectl -n idea-validator rollout undo deployment/gateway`:
   - `deployment.apps/gateway rolled back`
   - `deployment "gateway" successfully rolled out` (`gateway-9b69bd4fc-7bmlq` terminated cleanly).
+
+## 6. Live M10 Fine-Tuned GGUF Serving Verification
+
+- **GitHub Release Asset (`v1.0-scorer-gguf`):**
+  - URL: `https://github.com/AbdullahMohzar/idea-generator-go-nogo/releases/download/v1.0-scorer-gguf/scorer-qwen25-1.5b-q4_k_m.gguf` (`HTTP/1.1 302 Found`, `986,048,192` bytes)
+  - SHA-256: `125d8ff9ac719e58053cba84096c3da422b8f6c87fc6f78b15bd274fe607673c`
+- **PVC Seeding & Import Job (`model-pvc`, `job/model-import`):**
+  ```text
+  GGUF ready at /models/scorer-qwen25-1.5b-q4_k_m.gguf (986048192 bytes, sha256=125d8ff9ac719e58)
+  ```
+- **Readiness Endpoint (`GET http://127.0.0.1:8000/ready` inside `deployment/scorer`):**
+  ```json
+  {"status":"ready","active_model":"scorer-lora-gguf:scorer-qwen25-1.5b-q4_k_m.gguf","rubrics":["competition@v1","demand_pain@v1","differentiation@v1","feasibility@v1","learning@v1","risk@v1"]}
+  ```
+- **Live End-to-End Inference (`POST http://localhost/api/validate` for `KubePolicySim-GGUF`):**
+  - End-to-end latency on 4-core `Intel Core i5-8350U @ 1.70GHz` host (`HTTP 200`): `377.15s` (`171.96s` cold mmap first call + `46.90s`, `39.18s`, `38.43s`, `38.38s`, `38.69s` warm calls; `0` retries, `0` fallbacks).
+  - Verdict: `GO` (`Stability: STABLE`, `Score: 78.8`).
+  - All 6 dimensions scored directly by `scorer-lora-gguf:scorer-qwen25-1.5b-q4_k_m.gguf` citing real KB chunk IDs (`card_4f7c0cc13cff#c1`, `card_4edc2964932b#c2`, `card_3b78fda0409a#c6`):
+    - `demand_pain`: `4.0` (`conf=0.85`)
+    - `competition`: `4.5` (`conf=0.80`)
+    - `differentiation`: `3.0` (`conf=0.80`)
+    - `feasibility`: `4.5` (`conf=0.85`)
+    - `learning`: `3.2` (`conf=0.85`)
+    - `risk`: `4.5` (`conf=0.85`)
+- **Active Resource Usage During/After Inference (`kubectl -n idea-validator top`):**
+  - `scorer-7f98f6cfff-mtc6z`: `2664m` CPU, `1045Mi` memory (`0` restarts)
+  - Node `idea-validator-control-plane`: `3613m` CPU (`60%`), `3374Mi` memory (`56%`)

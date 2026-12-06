@@ -59,6 +59,7 @@ def create_app(service: RubricScorerService | None = None) -> FastAPI:
             application.state.scorer = svc
         return {
             "status": "ready",
+            "active_model": svc.active_model_name,
             "rubrics": [f"{k.value}@v{v.version}" for k, v in svc.rubrics.items()],
         }
 

@@ -17,16 +17,56 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
+        fsGroup: 1000
       containers:
         - name: model-import
           image: localhost:5001/scorer:v1
           imagePullPolicy: IfNotPresent
           env:
             - name: MODEL_ARTIFACT_URL
-              value: ""
+              value: "https://github.com/AbdullahMohzar/idea-generator-go-nogo/releases/download/v1.0-scorer-gguf/scorer-qwen25-1.5b-q4_k_m.gguf"
+            - name: MODEL_DEST
+              value: "/models/scorer-qwen25-1.5b-q4_k_m.gguf"
+            - name: MODEL_SHA256
+              value: "125d8ff9ac719e58053cba84096c3da422b8f6c87fc6f78b15bd274fe607673c"
           command: ["python", "-c"]
           args:
-            - "import os; u=os.getenv('MODEL_ARTIFACT_URL','').strip(); print('Model artifact URL set: ' + u if u else 'No external GGUF URL configured; scorer ready with hosted Gemini/Groq fallback')"
+            - |
+              import hashlib, os, urllib.request
+              from pathlib import Path
+
+              dest = Path(os.environ["MODEL_DEST"])
+              url = os.getenv("MODEL_ARTIFACT_URL", "").strip()
+              expected_sha = os.getenv("MODEL_SHA256", "").strip().lower()
+
+              def sha256_file(p: Path) -> str:
+                  h = hashlib.sha256()
+                  with p.open("rb") as f:
+                      for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                          h.update(chunk)
+                  return h.hexdigest()
+
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              if dest.exists() and dest.stat().st_size > 0:
+                  actual_sha = sha256_file(dest)
+                  if expected_sha and actual_sha != expected_sha:
+                      raise SystemExit(f"Existing model checksum mismatch: {actual_sha}")
+                  print(f"GGUF ready at {dest} ({dest.stat().st_size} bytes, sha256={actual_sha[:16]})")
+              elif url:
+                  tmp = dest.with_suffix(".tmp")
+                  print(f"Downloading GGUF from {url} -> {dest}")
+                  urllib.request.urlretrieve(url, tmp)
+                  actual_sha = sha256_file(tmp)
+                  if expected_sha and actual_sha != expected_sha:
+                      tmp.unlink(missing_ok=True)
+                      raise SystemExit(f"Downloaded checksum mismatch: {actual_sha}")
+                  tmp.replace(dest)
+                  print(f"Downloaded {dest} ({dest.stat().st_size} bytes, sha256={actual_sha[:16]})")
+              else:
+                  print("No GGUF present and no MODEL_ARTIFACT_URL set; fallback mode active.")
+          volumeMounts:
+            - name: model-storage
+              mountPath: /models
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -38,3 +78,7 @@ spec:
             limits:
               cpu: "150m"
               memory: "160Mi"
+      volumes:
+        - name: model-storage
+          persistentVolumeClaim:
+            claimName: model-pvc
