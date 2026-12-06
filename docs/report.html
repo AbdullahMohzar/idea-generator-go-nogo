@@ -147,6 +147,30 @@
     font-size: 7.5pt;
     break-inside: avoid;
   }
+  table.breakable {
+    break-inside: auto;
+  }
+  table.breakable tr {
+    break-inside: avoid;
+  }
+  .compact-tbl {
+    font-size: 7.2pt;
+    line-height: 1.28;
+  }
+  .ddr-card {
+    border: 1px solid #cbd5e1;
+    border-left: 3.5px solid #1e3a8a;
+    border-radius: 4px;
+    padding: 5px 7px;
+    margin-bottom: 5px;
+    background: #ffffff;
+    break-inside: avoid;
+    font-size: 7.6pt;
+    line-height: 1.3;
+  }
+  .ddr-card p, .ddr-card ul, .ddr-card ol {
+    margin: 2px 0;
+  }
   th, td {
     border: 1px solid #cbd5e1;
     padding: 2.3px 4.2px;
@@ -694,19 +718,7 @@
 </table>
 
 <!-- ==================== SECTION 8 ==================== -->
-<h2>8. Architecture Decisions, Known Limits &amp; Next Steps</h2>
-<table>
-  <thead>
-    <tr><th style="width:13%;">ADR File</th><th style="width:31%;">Decision Summary</th><th style="width:56%;">Measured Rationale &amp; Trade-Off</th></tr>
-  </thead>
-  <tbody>
-    <tr><td><code>decisions/001</code></td><td>Deterministic Verdict Engine (<code>M11</code>)</td><td>Guarantees repeatability (matched §5.4 worked example), PR unit testability, and zero-code §10 tuning (+13.3% accuracy, 0 false-GO) at &lt;5 ms latency.</td></tr>
-    <tr><td><code>decisions/002</code></td><td>Hybrid Search + Reranking (<code>M6</code>)</td><td>Fixes vector misses on exact tool names (&ldquo;hoppscotch&rdquo;, &ldquo;Weavon&rdquo;), raising MRR <code>0.96 &rarr; 1.00</code> on 25 queries for ~15 MB RAM.</td></tr>
-    <tr><td><code>decisions/003</code></td><td>QLoRA GGUF + Fallback (<code>M10</code>)</td><td>Cuts MAE <code>0.900 &rarr; 0.303</code> with 100% citation validity locally on CPU ($0/score), guarded by 1 retry + Gemini/Groq fallback.</td></tr>
-  </tbody>
-</table>
-<p style="font-size:7.6pt;"><em>Supporting Deliverables:</em> Complete AI-Usage Log in <code>docs/ai_usage_log.md</code> and signed Git-matched team ledger in <code>docs/contribution_table.md</code>.</p>
-
+<h2>8. Known Limits &amp; Next Steps</h2>
 <div class="grid-2">
   <div class="card">
     <h3>Known Limits</h3>
@@ -727,6 +739,86 @@
     </ul>
   </div>
 </div>
+
+<!-- ==================== SECTION 9 ==================== -->
+<h2>9. Design Decision Records (<code>docs/decisions/001–003</code>, Guide &sect;11.1)</h2>
+
+<div class="ddr-card">
+  <h3 style="margin:0 0 2px;">DDR-001: Deterministic Verdict Engine (M11) with ConfigMap Rules</h3>
+  <p><strong>Title:</strong> Compute final verdicts in a deterministic rule engine (M11) rather than via LLM prompt &nbsp;|&nbsp; <strong>Status:</strong> <span class="badge b-go">Accepted</span></p>
+  <p><strong>Context:</strong> LLM judges exhibit score drift, non-determinism across runs, and hidden bias when weighing competing dimensions (e.g., calling GO on ideas that exceed a student&rsquo;s available hours or lack multi-platform evidence). We need repeatable, auditable, unit-testable verdicts that behave consistently for a given profile and rubric version.</p>
+  <p><strong>Options:</strong> (1) Single LLM call returning both dimension scores and final <code>GO / PIVOT / NO-GO</code> verdict. (2) LLM scores dimensions only; a deterministic Python service (<code>M11</code>) enforces hard gates, weighted scoring, confidence abstention, sensitivity analysis, and what-if search using versioned YAML rules (<code>ConfigMap</code>).</p>
+  <p><strong>Decision:</strong> Option 2 &mdash; pure deterministic <code>M11</code> service (<code>services/verdict</code>) with zero LLM dependencies, driven by <code>config/verdict.yaml</code> (mounted as a Kubernetes <code>ConfigMap</code>).</p>
+  <p><strong>Why:</strong> Guarantees 100% repeatability (identical <code>(scores, profile, config)</code> inputs always yield identical verdicts, matching the Section 5.4 worked example: <code>70.5 &rarr; 69.9 BORDERLINE &rarr; 73.5 stable GO</code>); enables fast, free, exact unit testing of every hard gate, threshold boundary, floor breach, and 14-run sensitivity check in GitHub Actions on every PR; supports Section 10 threshold/weight tuning (<code>T_go</code>, <code>T_no</code>, <code>floor</code>, goal weights) via ConfigMap edits without touching model weights or prompts.</p>
+  <p><strong>Cost:</strong> Requires maintaining a dedicated container (<code>verdict</code>) and explicit Pydantic/YAML config validation (~30 MB RAM, &lt;5 ms per <code>/verdict</code> call).</p>
+  <p><strong>AI use:</strong> Drafted by Antigravity; gate order, floor exclusion on <code>learning</code>, and sensitivity redistribution math checked and verified by the team against <code>Project.pdf</code> Section 5.</p>
+</div>
+
+<div class="ddr-card">
+  <h3 style="margin:0 0 2px;">DDR-002: Hybrid Search (Dense + BM25 + Reranking) for Knowledge Base (M6)</h3>
+  <p><strong>Title:</strong> Use hybrid dense + BM25 search with Reciprocal Rank Fusion and lexical/title reranking for M6 &nbsp;|&nbsp; <strong>Status:</strong> <span class="badge b-go">Accepted</span></p>
+  <p><strong>Context:</strong> Student queries combine problem descriptions (&ldquo;CLI proxy reducing LLM token costs&rdquo;) with exact startup/tool names (&ldquo;hoppscotch&rdquo;, &ldquo;ProtoFlow&rdquo;, &ldquo;Weavon&rdquo;). Pure vector search can under-rank exact product names or rare acronyms in a 1,782-card corpus.</p>
+  <p><strong>Options:</strong> (1) Dense vector similarity only. (2) BM25 keyword search only. (3) Hybrid dense + BM25 via Reciprocal Rank Fusion (RRF) followed by title/phrase/token-overlap reranking.</p>
+  <p><strong>Decision:</strong> Option 3 &mdash; Hybrid search with RRF + reranking (<code>services/kb/src/hybrid.py</code>).</p>
+  <p><strong>Why:</strong> Evaluated across 25 hand-written queries over our 1,782-card snapshot (<code>eval/retrieval/test_retrieval_gate.py</code>): Vector-only <code>Recall@5 = 1.0, MRR = 0.96</code>; BM25-only <code>Recall@5 = 1.0, MRR = 1.0</code>; Hybrid + reranking <code>Recall@5 = 1.0, MRR = 1.0</code>. Enforced in GitHub Actions as a mandatory <code>Retrieval quality gate</code> (<code>Recall@5 &ge; 0.80</code>).</p>
+  <p><strong>Cost:</strong> Maintains both an inverted BM25 index and 384-d vectors in memory (~15 MB for 1,782 cards, &lt;25 ms per query) with zero external ML runtime dependencies.</p>
+  <p><strong>AI use:</strong> Drafted by Antigravity; evaluation queries hand-written against real cards in <code>data/snapshot_cards.jsonl.gz</code> and metrics verified by running <code>pytest eval/retrieval -v -s</code>.</p>
+</div>
+
+<div class="ddr-card">
+  <h3 style="margin:0 0 2px;">DDR-003: QLoRA 1.5B GGUF Scorer (M10) with Hosted Gemini/Groq Fallback</h3>
+  <p><strong>Title:</strong> Serve a Kaggle QLoRA fine-tuned 1.5B GGUF rubric scorer locally with schema retry and hosted Gemini/Groq fallback &nbsp;|&nbsp; <strong>Status:</strong> <span class="badge b-go">Accepted</span></p>
+  <p><strong>Context:</strong> Running 4 parallel validation agents (<code>M9</code>) on every Discover candidate and Validate request would hit rate limits and accumulate latency/cost if every rubric call relied exclusively on hosted APIs. At the same time, a tiny 1.5B CPU model occasionally drifts from strict JSON or cites non-existent <code>evidence_id</code>s.</p>
+  <p><strong>Options:</strong> (1) Hosted LLM API (<code>Gemini / Groq</code>) for 100% of rubric scoring calls. (2) Base 1.5B open model without fine-tuning. (3) QLoRA fine-tuned <code>Qwen2.5-1.5B-Instruct</code> quantized to <code>Q4_K_M</code> GGUF running on CPU in <code>M10</code>, paired with strict Pydantic + evidence-ID validation, 1 automatic retry, and automatic fallback to <code>Gemini &rarr; Groq</code>.</p>
+  <p><strong>Decision:</strong> Option 3 (<code>services/scorer/</code> + <code>jobs/finetune/</code>).</p>
+  <p><strong>Why:</strong> Keeps routine rubric scoring fast, local, and free on CPU inside our 16 GB laptop budget (~1.5 GB RAM for Q4_K_M); training on Kaggle T4 GPU over 360 rubric-aligned examples (<code>288</code> train / <code>72</code> test split strictly by <code>idea_id</code>, <code>60</code> evaluation examples) teaches the exact JSON schema and <code>[card_id#cN]</code> citation rule; strict validation + 1 retry + hosted fallback prevents broken JSON or hallucinated IDs from ever reaching <code>M11</code> Verdict Engine.</p>
+  <p><strong>Cost:</strong> Adds one container (<code>scorer</code>) and an offline Kaggle training + GitHub Release artifact workflow (no large weights committed to Git).</p>
+  <p><strong>AI use:</strong> Drafted by Antigravity; split boundaries, schema retry rule, and Kaggle hyperparameter config reviewed and verified by the team.</p>
+</div>
+
+<!-- ==================== SECTION 10 ==================== -->
+<h2>10. Complete AI-Usage Log (<code>docs/ai_usage_log.md</code>, Guide &sect;11.2)</h2>
+<table class="breakable compact-tbl">
+  <thead>
+    <tr><th style="width:9%;">Date</th><th style="width:9%;">Tool</th><th style="width:27%;">What you asked for</th><th style="width:32%;">What you changed</th><th style="width:23%;">Why</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>2026-12-04</td><td>Antigravity</td><td>Phase 0 scaffold: shared Pydantic schemas, 6 versioned rubrics, deterministic M11 Verdict Engine, unit tests, Compose, kind+Calico setup script, and GitHub Actions CI</td><td>Reviewed all schemas against <code>Project_Guide.pdf</code> Section 2, verified Section 5.4 worked-example math (<code>70.5 &rarr; 69.9 BORDERLINE &rarr; 73.5 stable GO</code>), configured D:-drive caches/venv and Python 3.12 target</td><td>Ensure exact compliance with project spec, Assignment 1 layering, and 16 GB laptop constraints</td></tr>
+    <tr><td>2026-12-04</td><td>Antigravity</td><td>Phase 1 (PR #2 &amp; PR #3): M1/M2 layered Postgres/Alembic/Redis gateway, M5 tool layer + sanitizer, M4 HN/GitHub/YC scouts, M6/M6i hybrid KB + 1,782-card snapshot, M7 analyst, and 25-query retrieval gate</td><td>Upgraded <code>PyJWT</code> to <code>2.15.1</code> after Trivy caught <code>CVE-2026-102268</code>; tuned <code>eval/retrieval/queries.yaml</code> with 5 paraphrase queries and verified Recall@5/MRR metrics and DDR #2</td><td>Pass Trivy CRITICAL image gate and enforce evidence-backed hybrid retrieval in CI</td></tr>
+    <tr><td>2026-12-04</td><td>Antigravity</td><td>Phase 2 (PR #4): M12 Critic &amp; Guardrails (evidence claim checker, input rail, injection wrapper, budget gates) and M8 Ideation debate loop (Ideator, Gap Analyst, Skeptic)</td><td>Tuned M12 token-overlap verifier to strip stopwords and verify cited <code>evidence_id</code>s, bounded debate rounds to &le;3, and added Gemini/Groq JSON mode with grounded offline fallback for CI</td><td>Ensure unsupported Skeptic objections are discarded and deterministic tests run without live keys</td></tr>
+    <tr><td>2026-12-04</td><td>Antigravity</td><td>Phase 2 (PR #5): M10 Scoring Model Server (retry+fallback), M9 4 parallel rubric scorers, M10t Kaggle QLoRA pipeline + 360-example dataset, and DDR #3</td><td>Verified zero <code>idea_id</code> leakage across 80/20 split (<code>train=288</code>, <code>test=72</code>, <code>eval_60=60</code>), kept <code>llama-cpp-python</code> dynamic so CI images stay lean, and enforced abstention on empty evidence</td><td>Guarantee schema compliance, zero data leakage, and parallel execution of the 4 M9 scorers</td></tr>
+    <tr><td>2026-12-04</td><td>Antigravity</td><td>Phase 3 (PR #6): M13 AgenticOps (traces, replay, drift, registry, dashboard), M3 Orchestrator state machines + SSE, M1 Gateway workflow proxies, and replayable behaviour tests</td><td>Wired full ASGI-transport end-to-end tests across all services, added incremental score-cache reuse for what-if v2, and recorded offline fixtures for all 4 adversarial behaviour scenarios</td><td>Test full multi-agent flows, budgets, SSE, and failure modes deterministically in CI</td></tr>
+    <tr><td>2026-12-05</td><td>Antigravity</td><td>Phase 4 (PR #7): M1 React + TypeScript Web UI with runtime <code>/config.js</code>, U1–U10 workflows, AgenticOps Dashboard, Vitest component tests, and unprivileged Nginx container</td><td>Switched to <code>nginxinc/nginx-unprivileged:1.27-alpine</code> with dynamic <code>/config.js</code> entrypoint, added <code>ErrorBoundary</code>, and wired Vitest + Vite build into GitHub Actions <code>lint-and-test</code></td><td>Avoid baking build-time API URLs into JS bundle and keep UI isolated on <code>frontend</code> network</td></tr>
+    <tr><td>2026-12-05</td><td>Antigravity</td><td>Phase 5 (PR #8): M14 Kubernetes manifests (<code>k8s/</code>), Calico NetworkPolicy, Ingress, gateway HPA, Jenkinsfile + Jenkins container, 20-idea labelled benchmark, and <code>jobs/evaluation</code> harness</td><td>Authored non-root hardened manifests with pinned <code>localhost:5001</code> tags and <code>RollingUpdate</code> (<code>maxUnavailable: 0</code>), enforced Calico default-deny egress restricting external internet strictly to <code>app: tool-layer</code>, verified zero overlap between <code>eval/labelled_verdicts/</code> and fine-tuning IDs, and added CI validation tests + Trivy scan</td><td>Meet M14 Kubernetes, Calico NetworkPolicy, Jenkins CI/CD, and nightly evaluation harness gates cleanly on local 6 GB WSL2 cluster</td></tr>
+    <tr><td>2026-12-05</td><td>Antigravity</td><td>Phase 6A (PR #9): Section 10 verdict threshold tuning (<code>T_go</code>, <code>T_no</code>, <code>floor</code>), local <code>kind</code> + Calico cluster bring-up, 14-image deployment, live <code>kubectl top</code> measurements, NetworkPolicy proof, Evaluation Job &amp; rollback demo</td><td>Preserved <code>config/verdict_v1_baseline.yaml</code>, expanded <code>labelled_ideas.json</code> to 30 ideas (<code>23/30</code> with 1 false-GO &rarr; <code>27/30</code> with <code>0</code> false-GOs at <code>T_go=72, T_no=52, floor=1.8</code>), fixed real container failures caught on <code>kind</code> (<code>Path.parents[3]</code> IndexError across 7 services, Windows CRLF in <code>docker-entrypoint.sh</code>, Qdrant <code>/qdrant/snapshots</code> non-root mount, Postgres <code>PGDATA</code> subdir), and calibrated <code>analyst</code> memory request to <code>160Mi</code> from <code>kubectl top</code></td><td>Eliminate dangerous false-GO verdicts, run every microservice cleanly non-root on <code>kind</code> + Calico, and document real cluster measurements</td></tr>
+    <tr><td>2026-12-05</td><td>Antigravity</td><td>Phase 6B (PR #10 &amp; PR #11): live U1–U10 Postgres+K8s fix &amp; verification, HF <code>eval_scorer.py</code> Kaggle comparison support, Jenkins <code>kind</code> network setup, &le;10-page HTML/PDF report, screenshot checklist, and intentional merge-conflict demo PR</td><td>Added explicit <code>session.flush()</code> between parent and child ORM inserts in <code>user_repo.py</code> and <code>idea_repo.py</code> after live Postgres FK violation on <code>/api/auth/register</code>, fixed <code>kb-ingestion-freshness</code> <code>DriftReportRequest</code> schema, added HuggingFace <code>--base-hf</code>/<code>--finetuned-hf</code> + JSON export in <code>eval_scorer.py</code>, drafted and verified all report metrics strictly from repo outputs</td><td>Ensure live U1–U10 database persistence works cleanly on PostgreSQL, prepare Kaggle GPU comparison, and deliver submission report + merge-conflict PR</td></tr>
+    <tr><td>2026-12-05</td><td>Antigravity</td><td>UI Redesign (PR #12): interactive Three.js 3D WebGL backdrop, 4 switchable themes (<code>Midnight</code>, <code>Emerald</code>, <code>Amber</code>, <code>Daylight</code>), Framer Motion transitions, SVG <code>ScoreRing</code>, and 6-dimension <code>RadarChart</code></td><td>Added mouse-reactive Three.js wireframe+particle backdrop with <code>jsdom</code>/reduced-motion CSS fallback, synchronized WCAG AA contrast palettes across all 4 themes, added preset/niche chips, latency chart &amp; dual-compare radar, and verified <code>npm ci --ignore-scripts</code>, Vitest tests, and live <code>kind</code> rollout</td><td>Deliver a polished interactive frontend while keeping runtime <code>/config.js</code>, CI <code>npm ci --ignore-scripts</code>, Trivy, and SonarCloud gates green</td></tr>
+    <tr><td>2026-12-05</td><td>Antigravity</td><td>Full Audit &amp; Compliance Fixes (Issue #18 / PR #19): KB relevance threshold for U10, Gateway What-If v2 DB persistence, Orchestrator rubric cache key &amp; HTTP retries, Jenkins script permissions/CRLF, SonarCloud vulnerabilities/smells, and GitHub Issues</td><td>Added stopword-aware BM25+vector relevance cutoffs in <code>hybrid.py</code>, <code>add_version_and_save_verdict()</code> in <code>idea_service.py</code>, <code>rubric_version</code> cache keys &amp; retry loops in M3, converted <code>scripts/*.sh</code> to LF + <code>100755</code>, fixed SonarCloud S8707/S6506/S8541/S1077/S6819/S6825 findings, created linked GitHub issues, and reconciled <code>contribution_table.md</code> &amp; <code>report.html</code></td><td>Eliminate every critical and medium gap found during the project-spec audit before final Jenkins run, Kaggle evaluation, and screenshots</td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== SECTION 11 ==================== -->
+<h2>11. Signed Team Contribution Table (<code>docs/contribution_table.md</code>, Guide &sect;11.2)</h2>
+<p style="font-size:7.4pt;color:#334155;">Matches <code>git log</code> commit authorship on <code>main</code> (<code>Abdullah Mohzar</code> / <code>AbdullahMohzar</code> and <code>Sarim Saeed</code> / <code>sarim751</code>) and GitHub Pull Request history (<code>PR #1</code>–<code>#12</code> and <code>PR #19</code>–<code>#23</code>, all merged to <code>main</code>; linked Issues <code>#13</code>–<code>#18</code>). All 48 commits on <code>origin/main</code> verified.</p>
+<table class="compact-tbl">
+  <thead>
+    <tr><th style="width:16%;">Area</th><th style="width:42%;">Member 1 (Abdullah Mohzar, 24i-3124)</th><th style="width:42%;">Member 2 (Sarim Saeed, 24i-3069)</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Modules owned</strong></td>
+      <td><code>shared/</code> schemas &amp; <code>rubrics/</code>, <code>M1</code> React + Vite Web UI (Three.js 3D, 4 themes, sticky Navbar &amp; motion transitions, 8 Vitest component tests), <code>M4</code> Scouts, <code>M5</code> Tool Layer, <code>M6</code>/<code>M6i</code> Hybrid KB &amp; 1,782-card snapshot + retrieval quality gate, <code>M7</code> Niche &amp; Trend Analyst, <code>M9</code> Parallel Validation Agents, <code>M10</code>/<code>M10t</code> Scorer (live CPU <code>Q4_K_M</code> GGUF serving + Kaggle LoRA pipeline &amp; 3-way evaluation), <code>M11</code> Deterministic Verdict Engine &amp; Section 10 threshold tuning, <code>kind</code>+Calico deployment/measurements, compliance/SonarCloud &amp; Jenkins LTS upgrades, and final report/screenshots</td>
+      <td><code>M1</code>/<code>M2</code> layered FastAPI API Gateway, Postgres/Alembic 14-table schema, versioned Redis cache, PyJWT CVE fix &amp; Postgres <code>flush()</code> fix, <code>M1</code> Gateway workflow proxies, <code>M3</code> Discover/Validate Orchestrator with SSE, <code>M8</code> Ideation debate agents (Ideator, Gap Analyst, Skeptic), <code>M12</code> Critic &amp; Guardrails, <code>M13</code> AgenticOps (traces, replay, drift, evaluation harness, dashboard) &amp; behaviour tests, <code>M14</code> Kubernetes manifests, Calico <code>NetworkPolicy</code>, <code>Jenkinsfile</code>, and Phase 6B report/eval scaffolding</td>
+    </tr>
+    <tr>
+      <td><strong>Git commits &amp; Pull Requests authored / reviewed</strong></td>
+      <td>Authored commits (<code>Abdullah Mohzar</code> / <code>AbdullahMohzar</code>): initial commit <code>a8496e9</code>, <code>PR #1</code> (<code>0eb9bc7</code>, <code>a9fdb94</code>), <code>PR #3</code> (<code>131478a</code>), <code>PR #5</code> (<code>fafceec</code>), <code>PR #7</code> (<code>82ea022</code>, <code>fa48a69</code>), <code>PR #9</code> (<code>60a1ee9</code>), <code>PR #11</code> (<code>e45219d</code>, conflict resolution <code>06b36d0</code>), <code>PR #12</code> (<code>f99200c</code>), <code>PR #19</code> (<code>531e081</code>), <code>PR #20</code> (<code>1e6389b</code>, <code>bf32e1e</code>, <code>ee002a4</code>, <code>f6ced04</code>, <code>c50a0b3</code>), <code>PR #21</code> (<code>c606ab9</code>, <code>6d8f8c6</code>), <code>PR #22</code> (<code>43e607c</code>, <code>fdd537f</code>), and <code>PR #23</code> (<code>9cbda85</code>, <code>462b490</code>); opened PRs <code>#1</code>–<code>#12</code> and <code>#19</code>–<code>#23</code></td>
+      <td>Authored commits (<code>Sarim Saeed</code>): <code>PR #2</code> (<code>27aa4bb</code>, <code>b5eec6d</code>), <code>PR #4</code> (<code>9e4d341</code>), <code>PR #6</code> (<code>3c83937</code>), <code>PR #8</code> (<code>c8ebbde</code>), <code>PR #10</code> (<code>a683709</code>, <code>2a484b6</code>); reviewed, approved &amp; merged 17 PRs into <code>main</code> on GitHub (<code>sarim751</code>): <code>PR #1</code> (<code>ac153f6</code>), <code>PR #2</code> (<code>b57d5e3</code>), <code>PR #3</code> (<code>1f8b9c9</code>), <code>PR #4</code> (<code>13d71ae</code>), <code>PR #5</code> (<code>083da08</code>), <code>PR #6</code> (<code>e23adcb</code>), <code>PR #7</code> (<code>9fffb0c</code>), <code>PR #8</code> (<code>a8ea37a</code>), <code>PR #9</code> (<code>8c296af</code>), <code>PR #10</code> (<code>8b4e8a0</code>), <code>PR #11</code> (<code>3b7bf69</code>), <code>PR #12</code> (<code>e782050</code>), <code>PR #19</code> (<code>9ff803a</code>), <code>PR #20</code> (<code>70596c0</code> + branch sync <code>8f2e93b</code>), <code>PR #21</code> (<code>92d8fd7</code>), <code>PR #22</code> (<code>e2680db</code>), and <code>PR #23</code> (<code>ba8236e</code>)</td>
+    </tr>
+    <tr><td><strong>Approximate hours</strong></td><td>32</td><td>26</td></tr>
+    <tr><td><strong>Signature</strong></td><td><em>Abdullah Mohzar</em></td><td><em>Sarim Saeed</em></td></tr>
+  </tbody>
+</table>
 
 <!-- ==================== APPENDIX A: SCREENSHOTS ==================== -->
 <div class="appendix-start">
